@@ -1,9 +1,13 @@
 # edge-posttrain：小模型领域后训练（阶段一：蒸馏 SFT 与同源短答案对照）脚本包
 
 本脚本包覆盖**阶段一（冷启动 SFT）**全流程：语料隔离切分 → 教师 API 出题与思维链生成 → 同源抽取普通短答案 → 同配置训练 `M_sft` 与 `M1` → 统一规则判分与自动汇总表格 → 最优模型 FP16 合并（供后续 GGUF 量化）。
-阶段二自我强化（RFT/DPO）以 `M1` 为起点接续进行（脚本尚未编写）。
+阶段二自我强化采样脚本已补写为 `scripts/06_rft_sample.py`（迭代 RFT / DPO 偏好对生成）。
 
-> **当前状态（2026-12-30 复核）**：离线 `--mock` 流程、解析、去重、判分与 `-100` 掩码已通过测试；**真实 API 尚未调用、GPU QLoRA 训练尚未实跑**。`data/mock_test/` 与 `data/processed/` 里的现有内容是**演示语料生成的测试数据，严禁写进论文**。
+> **当前状态（2026-12-30 暂停收尾快照）**：
+> - **已完成**：`.venv` GPU 环境与 `models/` 基座就绪；GPU QLoRA 训练/推理/合并冒烟已实跑通过；正式官方农技语料已采集并切分（`data/raw_docs_official/` 共 466 篇 84.3 万字，切分结果在 `data/processed_official/`，按整篇文章 `--by_file` 隔离）；正式教师数据已部分生成并断点保存在 `data/generated_official_v1/`（已出 3449 道训练候选题，已完成 944 道训练题作答并导出到 `master_train.jsonl`）。
+> - **进行中 / 待办**：剩余 2505 道训练题 + 100 道验证题 + 256 道测试题作答未跑（重跑 `01` 命令自动断点续传，已完成部分不重复扣费）；阶段一正式 `M_sft` vs `M1` 训练未开跑；RFT 训练执行与 DPO 训练脚本待阶段一完成后跑。
+> - **严禁误用**：`data/mock_test/` 与 `data/processed/` 是演示假数据，`outputs/smoke_cot_fmt/` 是 9 条样本的冒烟权重，`data/trial_real_sophnet/` 与 `data/generated_official_v1/` 当前未完成版本都不能当作论文最终实验结果（正式实验请用补齐后的 `data/generated_official_v1` 重训并完整评测）。
+> - **论文底稿**：已生成清理完范文残留的底稿 `../2026056321+计算机技术+王正午_报告底稿.docx`（由 `tools/make_clean_report_template.py` 生成）。
 
 ---
 
@@ -77,20 +81,18 @@ python scripts/01_gen_teacher_data.py --mock --chunks data/mock_processed/chunks
 
 ## 2. 第二步：正式用 API 生成教师数据（先小样本试跑，再跑全量）
 
-### 2.1 准备正式领域语料（目前最大的缺口）
+### 2.1 准备正式领域语料（官方语料已采集好；本节说明如何复跑或补充）
 
-1. 把核实过来源的权威农技资料保存为 **UTF-8 编码**的 `.txt` 或 `.md` 放进 `data/raw_docs/`，**并把 `示例语料_仅供流程测试.txt` 移走或删掉**（`00` 会读取该目录下所有 `.txt`/`.md`；以 `#` 或 `【说明】` 开头的行会被忽略）。
-2. **语料字数要备够（按脚本真实切块逻辑算）**：
-   - `00` 先把每个文件按句子切成约 `--block_chars`（默认 1800 字）的**互不重叠大块**（`group_id`），再在大块内部按 `chunk_chars`（默认 650）/ `overlap`（默认 80）切小片段——每 1800 字大块大约切出 **3 个小片段**，随后按 `group_id` 随机划分 train/val/test（85%/5%/10%，组数 ≥3 时保证三组非空）。
-   - `01` 默认每个小片段出 `--questions_per_chunk 4` 题，即每个 1800 字大块约产 `3×4 = 12` 题，其中约 85% 进训练集（**约 10 道训练题 / 1800 字**）。
-   - 因此，要拿到 **2000～4000 条训练题**，默认参数下大约需要 **35万～70万字**的正式语料；若按方案表“测试集 150～300 题”反推，测试集占 10% 对应训练集约 1350～2700 题（约需 25万～50万字）。
-   - **语料不够时的两个合法调节旋钮**：把 `--questions_per_chunk` 提到 6～8（同样语料多出题），或把 `chunk_chars` 降到 400～450（小块更多，但块内重叠略多、同组内共享 `group_id` 所以不跨集合泄露）。**正式开跑前定好这些参数，开跑后不要再中途改**（缓存按 `chunk_id` 索引）。
-   - **泄露边界提醒**：当前切分单位是“块 `group_id`”而不是“整篇文章 `doc_id`”。同一篇长文的不同非重叠段落可能被分到 train 和 test（字面不重叠，但同主题表述风格接近）。想更严格地按整篇隔离，收集资料时就把不同主题/作物的文章分开，或改 `00` 脚本按 `source_file` 分组。
-3. 正式切分（与演示数据分开输出目录也行）：
+**当前正式语料已在 `data/raw_docs_official/`**：由中国农业农村信息网（`www.agri.cn`）“农事指导”和“作物病虫害”栏目采集的 **466 篇**官方文章（正文共 **84.3 万字**），出处与哈希清单位于 `data/raw_docs_official_meta.json` 与 `data/RAW_CORPUS_SOURCES.md`。复现采集命令：
+`python tools/fetch_agri_corpus.py`
+
+切分正式语料（按**整篇文章**隔离 + 作物分层抽样，保证同一篇文章绝不跨 train/val/test）：
 
 ```powershell
-python scripts/00_prepare_corpus.py --input_dir data/raw_docs --out_dir data/processed_formal --block_chars 1800 --chunk_chars 650 --overlap 80
+python scripts/00_prepare_corpus.py --input_dir data/raw_docs_official --out_dir data/processed_official --by_file --block_chars 1800 --chunk_chars 600 --overlap 60 --val_ratio 0.05 --test_ratio 0.10 --seed 42
 ```
+
+若要换其他领域语料或扩充规模：把 UTF-8 编码的 `.txt` 放入新的输入目录（不要与演示文件 `data/raw_docs/示例语料_仅供流程测试.txt` 混在一起）。按实测 84 万字切出 280 个训练大组约产 3449 道训练题的经验，84 万～100 万字级官方语料已足够支撑三千题规模训练。
 
 ### 2.2 配置 API 并小样本试跑（已支持直接读取你的 API.csv）
 
@@ -200,7 +202,8 @@ python scripts/04_merge_lora.py --base $BASE --adapter outputs/lora_cot_sft   --
 ```
 
 - 合并后的目录是标准 FP16 HuggingFace 模型。1.5B FP16 约 3GB，16GB 内存足够；**不要在 16GB 内存机器上合并 7B FP16**。
-- 后续 GGUF 转换与量化用 `llama.cpp` 的 `convert_hf_to_gguf.py` 和 `llama-quantize`（本机尚未安装 `llama.cpp` 命令行工具，届时下载 release 预编译包或编译即可，量化步骤纯 CPU 运行）。
+- GGUF 转换与量化：`llama-quantize` 等命令行工具已下载好放在 `tools/llama.cpp_bin/extracted/`（官方 release b13368 Windows CPU 版，`llama-quantize.exe`、`llama-cli.exe`、`llama-server.exe` 均实测可运行）。转换 `convert_hf_to_gguf.py` 需从 `ggml-org/llama.cpp` 仓库单独下载该 Python 脚本（需安装 `gguf` Python 包）。
+- 量化后统一评测精度与速度用 `tools/bench_gguf.py`（自动调 `llama-server` 读取精确的 TTFT、tokens/s、模型体积并计算要点命中率，支持 `--launch_bin tools/llama.cpp_bin/extracted/llama-server.exe` 一键启停）。
 
 ---
 
