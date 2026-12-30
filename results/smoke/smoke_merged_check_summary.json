@@ -1,0 +1,15 @@
+{
+  "name": "smoke_merged_check",
+  "base_model": "outputs/smoke_merged_fp16",
+  "adapter": "",
+  "load_in_4bit": false,
+  "num_samples": 2,
+  "max_new_tokens": 768,
+  "kp_hit_rate_pct": 0.0,
+  "num_recall_pct": 50.0,
+  "bigram_f1": 0.3414,
+  "has_final_tag_rate_pct": 100.0,
+  "truncated_rate_pct": 0.0,
+  "avg_output_tokens": 243.0,
+  "avg_gen_time_sec": 9.426
+}

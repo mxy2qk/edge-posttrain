@@ -1,0 +1,15 @@
+{
+  "name": "smoke_M1_lora",
+  "base_model": "../models/Qwen2.5-1.5B-Instruct",
+  "adapter": "outputs/smoke_cot_test",
+  "load_in_4bit": false,
+  "num_samples": 5,
+  "max_new_tokens": 768,
+  "kp_hit_rate_pct": 20.0,
+  "num_recall_pct": 44.82,
+  "bigram_f1": 0.1962,
+  "has_final_tag_rate_pct": 0.0,
+  "truncated_rate_pct": 0.0,
+  "avg_output_tokens": 152.2,
+  "avg_gen_time_sec": 9.925
+}

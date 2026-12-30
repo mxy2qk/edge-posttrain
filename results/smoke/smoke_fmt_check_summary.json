@@ -1,0 +1,15 @@
+{
+  "name": "smoke_fmt_check",
+  "base_model": "../models/Qwen2.5-1.5B-Instruct",
+  "adapter": "outputs/smoke_cot_fmt",
+  "load_in_4bit": false,
+  "num_samples": 5,
+  "max_new_tokens": 768,
+  "kp_hit_rate_pct": 8.0,
+  "num_recall_pct": 45.0,
+  "bigram_f1": 0.2013,
+  "has_final_tag_rate_pct": 100.0,
+  "truncated_rate_pct": 0.0,
+  "avg_output_tokens": 307.0,
+  "avg_gen_time_sec": 19.604
+}

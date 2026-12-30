@@ -1,0 +1,15 @@
+{
+  "name": "smoke_M0_zero",
+  "base_model": "../models/Qwen2.5-1.5B-Instruct",
+  "adapter": "",
+  "load_in_4bit": false,
+  "num_samples": 5,
+  "max_new_tokens": 768,
+  "kp_hit_rate_pct": 40.0,
+  "num_recall_pct": 63.39,
+  "bigram_f1": 0.1468,
+  "has_final_tag_rate_pct": 0.0,
+  "truncated_rate_pct": 0.0,
+  "avg_output_tokens": 290.0,
+  "avg_gen_time_sec": 9.831
+}

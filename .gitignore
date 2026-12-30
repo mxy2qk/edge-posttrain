@@ -1,0 +1,30 @@
+# Python / 虚拟环境
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 模型权重与训练产物（大文件不进 git，上传 LoRA 适配器或放 Releases）
+outputs/
+models/
+*.gguf
+*.bin
+*.safetensors
+
+# 离线 mock 测试产物（避免误传进仓库被当成实验结果）
+data/mock_test/
+data/mock_processed/
+
+# 本地密钥与环境文件
+.env
+*.local.json
+*API*.csv
+api*.csv
+*.key
+
+# 本地试跑数据与试跑语料（不入 git）
+data/trial_*/
+data/processed_trial/
+data/processed_formal/
+data/generated_full/
+data/raw_docs_trial/

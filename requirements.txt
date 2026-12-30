@@ -1,0 +1,13 @@
+# API 调用与数据处理（轻量，CPU 即可）
+openai>=1.40.0
+datasets>=2.19.0,<4.0
+numpy>=1.26.0
+
+# 训练与评测（PyTorch CUDA 版请按 README 安装；版本范围已实测兼容自定义 SFT Trainer 逻辑）
+transformers>=4.44.0,<5.0
+peft>=0.12.0,<0.18
+accelerate>=0.33.0
+# 需要 >=0.45 以使用 PyPI 官方提供的 Windows win_amd64 预编译 wheel（旧版只有 Linux wheel）
+bitsandbytes>=0.45.0
+sentencepiece>=0.2.0
+safetensors>=0.4.3
