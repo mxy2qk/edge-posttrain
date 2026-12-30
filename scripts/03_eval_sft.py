@@ -139,6 +139,7 @@ def main():
         "num_samples": n,
         "max_new_tokens": args.max_new_tokens,
         "kp_hit_rate_pct": round(100.0 * sum(p["kp_hit_rate"] for p in predictions) / n, 2),
+        "kp_soft_recall_pct": round(100.0 * sum(p.get("kp_soft_recall", 0.0) for p in predictions) / n, 2),
         "num_recall_pct": round(100.0 * sum(num_vals) / len(num_vals), 2) if num_vals else None,
         "bigram_f1": round(sum(p["bigram_f1"] for p in predictions) / n, 4),
         "has_final_tag_rate_pct": round(100.0 * sum(1 for p in predictions if p["has_final_tag"]) / n, 2),

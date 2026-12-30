@@ -28,3 +28,19 @@ data/processed_trial/
 data/processed_formal/
 data/generated_full/
 data/raw_docs_trial/
+
+# llama.cpp 预编译二进制（第三方工具，不入 git，写明下载链接即可）
+tools/llama.cpp_bin/
+figures/
+
+
+# 官方语料与缓存（不上传大体积第三方原文抓取缓存）
+data/raw_html_cache/
+data/raw_docs_official/
+data/raw_docs_official_meta.json
+data/RAW_CORPUS_SOURCES.md
+data/processed_official/
+data/generated_official_v1/
+data/human_review/
+results/formal_v1/
+outputs/formal_v1/

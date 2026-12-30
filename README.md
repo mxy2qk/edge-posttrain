@@ -158,8 +158,8 @@ python scripts/02_train_sft.py --mode cot `
 
 自检与排错要点：
 - 看启动打印的 `【自检】第一条样本参与 Loss 的内容预览`：`short` 只应是短答案，`cot` 应以 `【推理过程】` 开头，**两者都不含问题原文**。
-- 看 `[数据加载]` 里的 `超长丢弃` 数：`02` 对超过 `--max_length`（默认 1024）的样本**直接丢弃而不截断**。若 `train_samples_dropped_too_long` 占比较高（比如 CoT 较长），把两组 `--max_length` 一起调到 `1536` 重训（必须两组一致）。
-- 超参与方案一致：`r=16, alpha=32, lora_dropout=0.05, lr=2e-4, batch_size=1, grad_accum=16, epochs=3, bf16, optim=paged_adamw_8bit, gradient_checkpointing=True, seed=42`，按 `val` 的 `eval_loss` 自动加载最优 checkpoint。
+- 看 `[数据加载]` 里的 `超长丢弃` 数：`02` 对超过 `--max_length` 的样本**直接丢弃而不截断**。基于正式教师数据实测长度分布（`target_cot` p50=426、p95=564、p99=688 token），正式实验统一设 **`--max_length 768`**（思维链丢弃率仅 0.25%，短答案 0%），两组模型参数必须完全一致。
+- 超参与方案一致：`r=16, alpha=32, lora_dropout=0.05, lr=2e-4, epochs=3, bf16, optim=paged_adamw_8bit, gradient_checkpointing=True, seed=42`；默认 `batch_size=2, grad_accum=8`（等效批量 16，实测 6GB 显存峰值仅约 2.6GB 且比 1×16 快 20%），按 `val` 的 `eval_loss` 自动加载最优 checkpoint。
 - `outputs/lora_xxx/train_summary.json` 里的 `log_history` 可直接用 matplotlib 画 Loss 曲线。
 
 ---

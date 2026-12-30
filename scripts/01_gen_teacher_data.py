@@ -285,6 +285,9 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--questions_per_chunk", type=int, default=4)
     ap.add_argument("--limit_per_split", type=int, default=0, help="每个集合最多处理多少个隔离组（0=全部；试跑建议设 2）")
+    ap.add_argument("--train_max_groups", type=int, default=0, help="可选：训练集最多取多少个隔离大组出题（0=不限），用于控制训练样本规模")
+    ap.add_argument("--eval_max_groups", type=int, default=0, help="可选：test 最多取多少个隔离大组出题（0=不限），用于把测试集控制在 200~300 题便于评测")
+    ap.add_argument("--val_max_groups", type=int, default=0, help="可选：val 最多取多少个隔离大组出题（0=沿用 --eval_max_groups），用于控制验证集评估开销")
     ap.add_argument("--dedup_threshold", type=float, default=0.65)
     ap.add_argument("--input_with_context", action="store_true", help="开启后 user 输入包含参考资料（RAG模式）；默认关闭为闭卷自包含问答")
     ap.add_argument("--mock", action="store_true", help="离线模拟模式：不调 API 不花钱，只验证脚本流程")
@@ -329,6 +332,10 @@ def main():
         gset = allowed_groups[r["split"]]
         if args.limit_per_split <= 0 or len(gset) < args.limit_per_split or r["group_id"] in gset:
             gset.add(r["group_id"])
+    # 分别在 train / val / test 内部限制最大组数（不跨 split，保持文件级/块级隔离）
+    for sp, cap in (("train", args.train_max_groups), ("val", args.val_max_groups or args.eval_max_groups), ("test", args.eval_max_groups)):
+        if cap > 0:
+            allowed_groups[sp] = set(sorted(allowed_groups[sp])[:cap])
     selected_chunks = [r for r in chunks if r["group_id"] in allowed_groups[r["split"]]]
 
     # ---------------- Step A: 出题（按 chunk 并行 + 缓存） ----------------

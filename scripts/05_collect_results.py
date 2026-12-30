@@ -29,7 +29,7 @@ def main():
     else:
         names = sorted(summaries.keys())
 
-    headers = ["模型名称", "样本数", "要点命中率(%)", "数值召回率(%)", "Bigram-F1", "平均输出Token", "平均耗时(s/题)", "标签出现率(%)"]
+    headers = ["模型名称", "样本数", "要点命中率(%)", "要点软覆盖率(%)", "数值召回率(%)", "Bigram-F1", "平均输出Token", "平均耗时(s/题)", "标签出现率(%)"]
     rows = []
     for n in names:
         s = summaries[n]
@@ -37,6 +37,7 @@ def main():
             s["name"],
             s["num_samples"],
             s["kp_hit_rate_pct"],
+            s.get("kp_soft_recall_pct", "-"),
             s["num_recall_pct"] if s["num_recall_pct"] is not None else "-",
             s["bigram_f1"],
             s["avg_output_tokens"],

@@ -191,13 +191,17 @@ def score_answer(pred_final: str, gold_answer: str, key_points: list) -> dict:
     """规则判分器（训练和评测之外独立用于打分，无需 GPU）。
 
     指标含义：
-        kp_hit_rate : 评分要点命中率（每个要点与预测最终答案的二元字组重合率 >=0.5 记命中）
-        num_recall  : 关键数值召回率（标准答案中的数字在预测中以 ±3% 容差出现的比例；无数值题为 None）
-        bigram_f1   : 与标准答案的字符二元组 F1（辅助参考指标）
+        kp_hit_rate    : 严格要点命中率（每个要点的字符二元组召回率 >=0.5 或为子串记 1，取均值；0~1 比例）
+        kp_soft_recall : 软要点覆盖率（不卡 0.5 二值阈值，直接对每个要点的字符二元组召回率取均值，连续值 0~1，
+                         可避免“意思答对但措辞略不同”被 0/1 硬阈值一刀切错杀，作为补充指标一并报告）
+        num_recall     : 关键数值召回率（标准答案中的数字在预测中以 ±3% 容差出现的比例；无数值题为 None）
+        bigram_f1      : 与标准答案的字符二元组 F1（辅助参考指标）
     """
     pred_bg = _bigrams(pred_final)
     kp_list = [kp for kp in (key_points or [gold_answer]) if str(kp).strip()]
     kp_hits = 0
+    kp_soft_sum = 0.0
+    kp_scored = 0
     for kp in kp_list:
         kp_bg = _bigrams(kp)
         total = sum(kp_bg.values())
@@ -205,9 +209,12 @@ def score_answer(pred_final: str, gold_answer: str, key_points: list) -> dict:
             continue
         hit = sum(min(cnt, pred_bg.get(bg, 0)) for bg, cnt in kp_bg.items())
         recall_kp = hit / total
-        if recall_kp >= 0.5 or clean_chars(kp) in clean_chars(pred_final):
+        kp_soft_sum += recall_kp
+        kp_scored += 1
+        if recall_kp >= 0.5 or (clean_chars(kp) and clean_chars(kp) in clean_chars(pred_final)):
             kp_hits += 1
     kp_hit_rate = kp_hits / len(kp_list) if kp_list else 0.0
+    kp_soft_recall = kp_soft_sum / kp_scored if kp_scored else 0.0
 
     gold_nums = extract_numbers(gold_answer)
     pred_nums = extract_numbers(pred_final)
@@ -229,6 +236,7 @@ def score_answer(pred_final: str, gold_answer: str, key_points: list) -> dict:
 
     return {
         "kp_hit_rate": round(kp_hit_rate, 4),
+        "kp_soft_recall": round(kp_soft_recall, 4),
         "num_recall": round(num_recall, 4) if num_recall is not None else None,
         "bigram_f1": round(f1, 4),
     }

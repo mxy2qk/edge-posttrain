@@ -99,6 +99,8 @@ def main():
     ap.add_argument("--overlap", type=int, default=80, help="同一大块内部相邻小片段重叠字数")
     ap.add_argument("--val_ratio", type=float, default=0.05)
     ap.add_argument("--test_ratio", type=float, default=0.10)
+    ap.add_argument("--by_file", action="store_true",
+                    help="按整篇文档（文件）为单位隔离划分 train/val/test：同一篇文章的所有段落只进入一个集合，防同文主题近似泄露（推荐正式实验使用）")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
@@ -109,6 +111,125 @@ def main():
     files = sorted([p for p in in_dir.glob("*") if p.suffix.lower() in (".txt", ".md")])
     if not files:
         raise SystemExit(f"未在 {in_dir} 找到 .txt 或 .md 资料文件，请先放入资料。")
+
+    if args.by_file:
+        # 每个文件就是一个隔离大单位（source_file 唯一，内部再切小片段出题）
+        doc_items = []
+        for fp in files:
+            txt = read_clean_text(fp)
+            if len(txt) < 200:
+                print(f"跳过内容过短（<200字）的文件: {fp.name} ({len(txt)}字)")
+                continue
+            doc_items.append({"source_file": fp.name, "text": txt})
+        n_docs = len(doc_items)
+
+        def topic_bucket(filename: str, first_line: str = "") -> str:
+            """按标题（文件首行）或文件名粗分作物大类，用于分层抽样，保证各集合作物结构相近。"""
+            f = first_line[:60] + " " + filename
+            rules = [
+                ("葱姜蒜类", ["大蒜", "蒜", "韭菜", "大葱", "洋葱", "生姜"]),
+                ("小麦", ["小麦"]),
+                ("玉米", ["玉米"]),
+                ("水稻", ["水稻", "稻", "秧"]),
+                ("油料豆科", ["大豆", "油菜", "花生"]),
+                ("薯类杂粮棉", ["马铃薯", "甘薯", "红薯", "土豆", "棉花", "谷子", "高粱", "杂粮"]),
+                ("蔬菜茄果瓜菜", ["番茄", "西红柿", "黄瓜", "辣椒", "茄子", "白菜", "甘蓝", "萝卜", "芹菜", "蔬菜", "菜", "瓜"]),
+                ("果茶菌", ["果树", "苹果", "柑橘", "梨", "桃", "葡萄", "茶", "菌", "菇"]),
+            ]
+            for name, kws in rules:
+                if any(k in f for k in kws):
+                    return name
+            return "综合其他"
+
+        buckets = {}
+        for di, d in enumerate(doc_items):
+            first_line = d["text"].splitlines()[0] if d["text"] else ""
+            buckets.setdefault(topic_bucket(d["source_file"], first_line), []).append(di)
+
+        rng = random.Random(args.seed)
+        sp_of_doc = {}
+        for bname in sorted(buckets):
+            idxs = buckets[bname][:]
+            rng.shuffle(idxs)
+            n = len(idxs)
+            if n >= 4:
+                nv = max(1, round(n * args.val_ratio))
+                nt = max(1, round(n * args.test_ratio))
+                if nv + nt >= n:
+                    nt = 1
+                    nv = max(1, n - nt - 1)
+                if nv + nt >= n:
+                    nv = 0
+                ntr = n - nv - nt
+            else:
+                # 桶内不足 4 篇时先全部放训练集，避免小桶独占测试集
+                nv, nt, ntr = 0, 0, n
+            for p, di in enumerate(idxs):
+                sp_of_doc[di] = "train" if p < ntr else ("val" if p < ntr + nv else "test")
+        # 若全局 val 或 test 为空（文档总数太少时），回退到全局补齐
+        all_sorted = sorted(sp_of_doc)
+        if not any(v == "val" for v in sp_of_doc.values()):
+            cand = [di for di in range(n_docs) if sp_of_doc[di] == "train"][:3]
+            for di in cand:
+                sp_of_doc[di] = "val"
+        if not any(v == "test" for v in sp_of_doc.values()):
+            cand = [di for di in range(n_docs) if sp_of_doc[di] == "train"][:max(1, round(n_docs * args.test_ratio))]
+            for di in cand:
+                sp_of_doc[di] = "test"
+
+        records = []
+        summary = {
+            "split_unit": "file",
+            "num_docs_total": n_docs,
+            "num_groups_total": 0,
+            "ratios_param": {"val": args.val_ratio, "test": args.test_ratio},
+            "block_chars": args.block_chars,
+            "chunk_chars": args.chunk_chars,
+            "splits": {
+                sp: {"num_files": 0, "num_groups": 0, "num_chunks": 0, "chars": 0, "group_ids": [], "files": []}
+                for sp in ("train", "val", "test")
+            },
+        }
+        g_counter = 0
+        for di, d in enumerate(doc_items):
+            sp = sp_of_doc[di]
+            summary["splits"][sp]["num_files"] += 1
+            summary["splits"][sp]["files"].append(d["source_file"])
+            # 文档内部按非重叠大块切（保证同一大块 id 也只在本 split），再在大块内切重叠小片段
+            file_blocks = make_groups_for_file(d["source_file"], d["text"], args.block_chars)
+            summary["splits"][sp]["num_groups"] += len(file_blocks)
+            summary["num_groups_total"] += len(file_blocks)
+            for fb in file_blocks:
+                g_counter += 1
+                gid = f"g_{g_counter:05d}"
+                summary["splits"][sp]["group_ids"].append(gid)
+                sub_chunks = slice_chunks_in_group(fb["group_text"], args.chunk_chars, args.overlap)
+                for ci, ctext in enumerate(sub_chunks):
+                    records.append({
+                        "chunk_id": f"{gid}_c{ci:02d}",
+                        "group_id": gid,
+                        "source_file": d["source_file"],
+                        "split": sp,
+                        "text": ctext,
+                    })
+        for r in records:
+            summary["splits"][r["split"]]["chars"] += len(r["text"])
+            summary["splits"][r["split"]]["num_chunks"] += 1
+
+        order_map = {"train": 0, "val": 1, "test": 2}
+        records.sort(key=lambda r: (order_map[r["split"]], r["chunk_id"]))
+        with open(out_dir / "chunks.jsonl", "w", encoding="utf-8") as f:
+            for r in records:
+                f.write(json.dumps(r, ensure_ascii=False) + "\n")
+        (out_dir / "corpus_split_summary.json").write_text(
+            json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        print(f"=== 语料切分完成（按整篇文档隔离，seed={args.seed}）===")
+        for sp in ("train", "val", "test"):
+            s = summary["splits"][sp]
+            print(f"  {sp:5s}: {s['num_files']:3d} 篇文档, {s['num_chunks']:4d} 个小片段, {s['chars']} 字")
+        print(f"输出文件: {(out_dir / 'chunks.jsonl').resolve()}")
+        return
 
     groups = []
     for fp in files:
