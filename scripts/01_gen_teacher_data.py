@@ -134,28 +134,42 @@ def mock_answer_output(question: str, context: str) -> str:
     return f"【推理过程】{reasoning}\n【最终答案】{final_answer}\n【评分要点】{key_points}"
 
 
+class APIFatalError(RuntimeError):
+    """所有 API key 都不可用（余额不足、鉴权失败等）。遇到后应立即停止整轮生成，而不是空跑剩余题目。"""
+
+
 class APICaller:
-    """OpenAI 兼容客户端封装，带重试、线程安全 token 统计；延迟 import openai 方便 mock 测试。"""
+    """OpenAI 兼容客户端封装，带重试、线程安全 token 统计；延迟 import openai 方便 mock 测试。
+
+    支持多个 key 轮换：某个 key 返回 402（余额不足）或 401/403（鉴权失败）时自动停用它并切换到下一个 key，
+    只有多余 key 全部不可用时才抛出 APIFatalError。限流(429)与网络错误只重试，不切换 key。
+    """
 
     def __init__(
         self,
         base_url: str,
         model: str,
         api_key_env: str,
-        api_key_direct: str = "",
+        api_keys: list | None = None,
         temperature: float = 0.7,
         max_tokens: int = 8192,
         no_thinking: bool = False,
     ):
         from openai import OpenAI  # noqa: F401
 
-        api_key = api_key_direct or os.environ.get(api_key_env)
-        if not api_key:
+        keys = [k for k in (api_keys or []) if k]
+        if not keys:
+            env_key = os.environ.get(api_key_env)
+            keys = [env_key] if env_key else []
+        if not keys:
             raise SystemExit(
                 f"未找到 API 密钥。请用 --api_csv 指定密钥文件，或先设置环境变量 {api_key_env}：\n"
                 f'  $env:{api_key_env} = "你的密钥"'
             )
-        self.client = OpenAI(api_key=api_key, base_url=base_url, timeout=180.0)
+        self._keys = keys
+        self._client_for_key = [OpenAI(api_key=k, base_url=base_url, timeout=180.0) for k in keys]
+        self._alive = [True] * len(keys)  # 该 key 是否仍可用
+        self._key_lock = threading.Lock()
         self.model = model
         self.temperature = temperature
         self.max_tokens = max_tokens
@@ -165,14 +179,37 @@ class APICaller:
         self.reasoning_tokens = 0
         self.truncated_calls = 0
         self.calls = 0
+        self.key_switches = 0
+
+    def _pick_client(self):
+        """选一个仍可用的 key（轮询）。全部不可用时返回 (None, None)。"""
+        with self._key_lock:
+            n = len(self._keys)
+            for off in range(n):
+                i = (self.calls + off) % n
+                if self._alive[i]:
+                    return self._client_for_key[i], i
+            return None, None
+
+    def _disable_key(self, i: int, reason: str):
+        with self._key_lock:
+            if self._alive[i]:
+                self._alive[i] = False
+                self.key_switches += 1
+                left = sum(self._alive)
+                print(f"\n[密钥轮换] 第 {i + 1} 个 key 不可用（{reason}），已停用；剩余可用 key 数: {left}", flush=True)
 
     def chat(self, sys_prompt: str, user_prompt: str, temperature=None) -> str:
         temp = self.temperature if temperature is None else temperature
         extra_body = {"enable_thinking": False} if self.no_thinking else None
         last_err = None
-        for attempt in range(3):
+        attempt = 0
+        while attempt < 6:
+            client, key_idx = self._pick_client()
+            if client is None:
+                raise APIFatalError(f"所有 API key 均不可用。最后一次错误: {last_err}")
             try:
-                resp = self.client.chat.completions.create(
+                resp = client.chat.completions.create(
                     model=self.model,
                     messages=[
                         {"role": "system", "content": sys_prompt},
@@ -196,53 +233,73 @@ class APICaller:
                 return (resp.choices[0].message.content or "").strip()
             except Exception as e:  # noqa: BLE001
                 last_err = e
-                time.sleep(2 ** attempt)
+                code = getattr(e, "status_code", None)
+                # 余额不足 / 鉴权失败 / 模型不存在：这个 key 重试无意义
+                if code in (401, 402, 403):
+                    self._disable_key(key_idx, f"HTTP {code}")
+                    continue  # 立即换下一个 key，不计入重试次数
+                if code == 404:
+                    raise APIFatalError(f"模型不存在或接口地址错误 (HTTP 404): {e}") from e
+                attempt += 1
+                # 429 限流：退避时间加长（8s/16s/32s），避免并发堆积
+                time.sleep(8 * (2 ** min(attempt - 1, 2)) if code == 429 else 2 ** attempt)
         raise RuntimeError(f"API 调用连续失败: {last_err}")
 
 
 def load_api_csv(csv_path: str) -> dict:
-    """从 API.csv 读取 url / key / model（密钥只在内存使用，绝不打印或写入产物文件）。
+    """从 API.csv 读取 url / keys / models（密钥只在内存使用，绝不打印或写入产物文件）。
 
-    兼容常见写法：
-        url:https://...
-        key:xxxx
+    约定：顶格写“字段名:值”；缩进的行属于上一个字段的续行（同字段的多个取值，如多个 key 或多个模型）。
+    支持的写法示例：
+        url:https://www.sophnet.com/api/open-apis/v1
+        key:第一个密钥
+            第二个密钥
         model:DeepSeek-V4.1-Flash-1214
             qwen3.8-27b
-    多个 model 时取第一个作为默认模型，用户可用 --model 显式覆盖。
+    返回 base_url / keys（列表）/ models（列表）/ model（models 的第一个）。
     """
     raw = Path(csv_path).read_text(encoding="utf-8-sig")
-    cfg = {}
-    models = []
+    cfg = {"keys": [], "models": []}
+    current = None  # 当前正在续写的字段：'url' | 'key' | 'model' | None
     for line in raw.splitlines():
-        s = line.strip()
-        if not s:
+        if not line.strip():
             continue
-        if ":" in s:
+        indented = line[: len(line) - len(line.lstrip())] != ""
+        s = line.strip()
+        if not indented and ":" in s:
             k, v = s.split(":", 1)
             k, v = k.strip().lower(), v.strip()
             if k in ("url", "base_url", "endpoint"):
-                cfg["base_url"] = v
-            elif k in ("key", "api_key", "apikey"):
-                cfg["key"] = v
+                current = "url"
+                if v:
+                    cfg["base_url"] = v
+            elif k in ("key", "keys", "api_key", "apikey"):
+                current = "key"
+                if v:
+                    cfg["keys"].append(v)
             elif k == "model":
-                for m in re.split(r"[,，;；]", v):
-                    m = m.strip()
-                    if m:
-                        models.append(m)
+                current = "model"
+                if v:
+                    cfg["models"].append(v)
             else:
-                for m in re.split(r"[,，;；]", v):
-                    m = m.strip()
-                    if m:
-                        models.append(m)
-        else:
-            for m in re.split(r"[,，;；]", s):
-                m = m.strip()
-                if m:
-                    models.append(m)
-    if models:
-        cfg["models_available"] = models
-        cfg["model"] = models[0]
-    return cfg
+                current = None
+        elif current == "key":
+            cfg["keys"].append(s)
+        elif current == "model":
+            cfg["models"].append(s)
+        elif current == "url":
+            cfg["base_url"] = s
+
+    keys = [k for k in dict.fromkeys(cfg["keys"]) if k]
+    models = [m for m in dict.fromkeys(cfg["models"]) if m]
+    return {
+        "base_url": cfg.get("base_url", ""),
+        "keys": keys,
+        "key": keys[0] if keys else "",
+        "models": models,
+        "models_available": models,
+        "model": models[0] if models else "",
+    }
 
 
 def append_jsonl_locked(path: Path, obj: dict, lock: threading.Lock):
@@ -298,7 +355,7 @@ def main():
     base_url = args.base_url or csv_cfg.get("base_url") or preset["base_url"]
     model = args.model or csv_cfg.get("model") or preset["model"]
     api_key_env = args.api_key_env or preset["api_key_env"]
-    api_key_direct = csv_cfg.get("key", "")
+    api_keys = csv_cfg.get("keys") or ([csv_cfg["key"]] if csv_cfg.get("key") else [])
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -313,11 +370,12 @@ def main():
     else:
         print(
             f"[API 配置] base_url={base_url} | model={model} | max_tokens={args.max_tokens} | "
-            f"no_thinking={args.no_thinking} | 密钥来源={'--api_csv' if api_key_direct else api_key_env}（不打印）"
+            f"no_thinking={args.no_thinking} | 密钥来源={'--api_csv' if api_keys else api_key_env}"
+            f"（共 {len(api_keys) if api_keys else 1} 个 key，内容不打印）"
         )
         api = APICaller(
             base_url, model, api_key_env,
-            api_key_direct=api_key_direct,
+            api_keys=api_keys,
             max_tokens=args.max_tokens,
             no_thinking=args.no_thinking,
         )
@@ -415,7 +473,8 @@ def main():
     todo_qs = [q for q in all_kept_questions if q["qid"] not in a_cache]
     print(f"[Step B 作答] 总题数 {len(all_kept_questions)}，已成功缓存 {len(all_kept_questions) - len(todo_qs)}，本次待处理 {len(todo_qs)}")
 
-    rejected_items = []
+    rejected_items = []    # 教师输出质量不合格（内容问题，重跑也会被拒）
+    api_error_items = []   # API 调用异常（限流/网络/余额，重跑会自动重试）
 
     def process_one(q):
         if args.mock:
@@ -474,24 +533,35 @@ def main():
         return rec, None
 
     if todo_qs:
+        fatal_error = None  # 余额不足/鉴权失败等：记录后提前终止，剩余题目留待下次续跑
         with ThreadPoolExecutor(max_workers=args.workers) as ex:
             futs = {ex.submit(process_one, q): q for q in todo_qs}
             done_n = 0
             for fut in as_completed(futs):
                 done_n += 1
                 q_obj = futs[fut]
+                if fatal_error is not None:
+                    continue  # 已经决定中止：不再处理后续结果，直接排空
                 try:
                     _, rej = fut.result()
                     if rej:
                         rejected_items.append(rej)
-                except Exception as e:  # noqa: BLE001 网络异常导致失败的不写缓存，下次自动重试
-                    rejected_items.append({
+                except APIFatalError as e:
+                    fatal_error = str(e)
+                except Exception as e:  # noqa: BLE001 网络/限流异常：不写缓存，下次自动重试
+                    api_error_items.append({
                         "qid": q_obj["qid"], "split": q_obj["split"],
-                        "question": q_obj["question"], "issues": [f"API异常: {e}"],
-                        "raw_preview": "",
+                        "question": q_obj["question"], "error": f"API异常: {e}",
                     })
                 if done_n % 20 == 0 or done_n == len(todo_qs):
                     print(f"  作答进度: {done_n}/{len(todo_qs)}")
+        if fatal_error is not None:
+            done_ok = len(a_cache_path.read_text(encoding="utf-8").splitlines()) if a_cache_path.exists() else 0
+            print(
+                f"\n【中止】检测到不可恢复的 API 错误，本轮生成提前停止：\n  {fatal_error}\n"
+                f"  已成功作答的 {done_ok} 道题已写入缓存（不会重复计费）；"
+                f"处理后重跑同一条命令即可从断点继续。"
+            )
 
     # 汇总缓存中所有“当前选中题目”的成功记录
     a_cache = load_jsonl_by_key(a_cache_path, "qid")
@@ -512,7 +582,12 @@ def main():
     with open(out_dir / "rejected.jsonl", "w", encoding="utf-8") as f:
         for r in rejected_items:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    # API 异常单独落盘，避免把余额/限流问题误读成“教师数据质量差”
+    with open(out_dir / "api_errors.jsonl", "w", encoding="utf-8") as f:
+        for r in api_error_items:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
+    pending = {sp: len(questions_by_split[sp]) - len(final_master[sp]) for sp in ("train", "val", "test")}
     stats = {
         "mock_mode": args.mock,
         "teacher_model": None if args.mock else model,
@@ -522,7 +597,10 @@ def main():
         "input_with_context": args.input_with_context,
         "dedup_stats": dedup_stats,
         "accepted_per_split": {sp: len(final_master[sp]) for sp in ("train", "val", "test")},
-        "rejected_this_run": len(rejected_items),
+        "pending_per_split": pending,   # 尚未成功作答的题数（重跑同一命令可续传）
+        "rejected_quality_this_run": len(rejected_items),   # 质量不合格
+        "api_errors_this_run": len(api_error_items),        # API 异常（可重试）
+        "fatal_api_error": fatal_error if not args.mock else None,
         "api_calls": api.calls if api else 0,
         "api_total_tokens": api.total_tokens if api else 0,
         "api_reasoning_tokens": api.reasoning_tokens if api else 0,

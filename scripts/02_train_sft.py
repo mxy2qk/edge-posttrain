@@ -43,6 +43,7 @@ def encode_sft_record(rec: dict, field: str, tokenizer, system_prompt: str, max_
         "attention_mask": [1] * len(input_ids),
         "labels": [-100] * len(prompt_ids) + list(target_ids),
         "target_token_len": len(target_ids),
+        "length": len(input_ids),  # 整条样本 token 总长，供 Trainer 的 group_by_length 分组使用
     }
 
 
@@ -164,12 +165,17 @@ def main():
         output_dir=str(out_dir / "checkpoints"),
         num_train_epochs=args.epochs,
         per_device_train_batch_size=args.batch_size,
+        # 评估批量与训练批量一致：Trainer 默认 eval_batch=8，在 6GB 显卡上验证时峰值显存会超过 8GB
+        per_device_eval_batch_size=args.batch_size,
         gradient_accumulation_steps=args.grad_accum,
         learning_rate=args.lr,
         lr_scheduler_type="cosine",
         warmup_ratio=0.03,
         bf16=True,
         gradient_checkpointing=True,
+        # 按长度把相近的样本分到同一批，减少右补齐带来的无效计算（不改变每条样本被看到的次数）
+        group_by_length=True,
+        length_column_name="length",
         optim="paged_adamw_8bit",
         max_grad_norm=1.0,
         logging_steps=5,
