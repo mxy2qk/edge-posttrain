@@ -36,6 +36,10 @@ def main():
     ap.add_argument("--name", required=True, help="模型代号，如 M0_zero / M0_fewshot / M_sft / M1")
     ap.add_argument("--base", default=DEFAULT_BASE_MODEL)
     ap.add_argument("--adapter", default="", help="可选：LoRA 适配器目录（不传则直接测基座或已合并模型）")
+    ap.add_argument("--merge_adapter", action="store_true",
+                    help="加载 LoRA 后先合并进基座权重再推理。速度约为挂载方式的两倍（实测约 25 对 13 token/s），"
+                         "但因浮点舍入位置不同，输出与挂载方式并非逐字一致（实测 12 题中 3 题不同）。"
+                         "同一组对照实验中的所有 LoRA 模型必须使用同一种方式，否则推理方式会成为混杂因素。")
     ap.add_argument("--test_data", default="data/generated/master_test.jsonl")
     ap.add_argument("--out_dir", default="results")
     ap.add_argument("--max_new_tokens", type=int, default=768)
@@ -74,6 +78,10 @@ def main():
     model = AutoModelForCausalLM.from_pretrained(args.base, **kwargs)
     if args.adapter:
         model = PeftModel.from_pretrained(model, args.adapter)
+        if args.merge_adapter:
+            # 速度更快，但输出与挂载方式不逐字一致（浮点舍入差异），同一组对照实验必须统一评测方式
+            model = model.merge_and_unload()
+            print("已将 LoRA 合并进基座权重（注意：与挂载方式的输出存在浮点舍入差异）")
     model.eval()
 
     predictions = []

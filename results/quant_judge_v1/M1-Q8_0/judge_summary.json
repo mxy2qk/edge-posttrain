@@ -1,0 +1,26 @@
+{
+  "judge_model": "DeepSeek-V4.1-Flash-1214",
+  "num_questions": 255,
+  "answer_field": "extracted_answer",
+  "worker_keys_alive": 2,
+  "api_calls": 255,
+  "api_total_tokens": 366612,
+  "elapsed_sec": 122.9,
+  "per_model": {
+    "M1-Q8_0-CPU": {
+      "n_scored": 255,
+      "correct": 5.173,
+      "complete": 4.09,
+      "actionable": 2.869,
+      "overall": 4.044,
+      "overall_stdev": 1.759
+    }
+  },
+  "paired": {},
+  "rule_agreement": {
+    "M1-Q8_0-CPU": {
+      "pearson_teacher_overall_vs_rule_soft": 0.133,
+      "n": 255
+    }
+  }
+}

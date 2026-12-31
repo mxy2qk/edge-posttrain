@@ -1,0 +1,21 @@
+{
+  "name": "M1-Q8_0-CPU",
+  "model_file": "models_gguf/M1-Q8_0.gguf",
+  "device_label": "CPU_ngl0",
+  "ngl": 0,
+  "model_size_mb": 1570.3,
+  "num_samples": 255,
+  "max_new_tokens": 768,
+  "kp_hit_rate_pct": 28.61,
+  "kp_soft_recall_pct": 33.73,
+  "num_recall_pct": 41.97,
+  "bigram_f1": 0.3089,
+  "has_final_tag_rate_pct": 100.0,
+  "truncated_rate_pct": 0.0,
+  "avg_output_tokens": 239.8,
+  "avg_gen_time_sec": 8.886,
+  "avg_ttft_ms": 1301.0,
+  "avg_decode_tokens_per_sec": 31.53,
+  "avg_prefill_tokens_per_sec": 103.93,
+  "total_eval_wall_sec": 2266.0
+}

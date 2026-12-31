@@ -1,0 +1,66 @@
+{
+ "M_sft|F16": {
+  "n_scored": 255,
+  "correct": 5.186,
+  "complete": 4.129,
+  "actionable": 2.947,
+  "overall": 4.088,
+  "overall_stdev": 1.765
+ },
+ "M_sft|Q8_0": {
+  "n_scored": 255,
+  "correct": 5.188,
+  "complete": 4.033,
+  "actionable": 2.873,
+  "overall": 4.031,
+  "overall_stdev": 1.794
+ },
+ "M_sft|Q4_K_M": {
+  "n_scored": 255,
+  "correct": 5.137,
+  "complete": 3.99,
+  "actionable": 3.0,
+  "overall": 4.042,
+  "overall_stdev": 1.764
+ },
+ "M_sft|Q4_0": {
+  "n_scored": 255,
+  "correct": 4.839,
+  "complete": 3.908,
+  "actionable": 2.824,
+  "overall": 3.857,
+  "overall_stdev": 1.73
+ },
+ "M1|F16": {
+  "n_scored": 255,
+  "correct": 5.229,
+  "complete": 4.033,
+  "actionable": 2.812,
+  "overall": 4.025,
+  "overall_stdev": 1.735
+ },
+ "M1|Q8_0": {
+  "n_scored": 255,
+  "correct": 5.173,
+  "complete": 4.09,
+  "actionable": 2.869,
+  "overall": 4.044,
+  "overall_stdev": 1.759
+ },
+ "M1|Q4_K_M": {
+  "n_scored": 255,
+  "correct": 5.075,
+  "complete": 3.978,
+  "actionable": 2.78,
+  "overall": 3.944,
+  "overall_stdev": 1.749
+ },
+ "M1|Q4_0": {
+  "n_scored": 255,
+  "correct": 5.237,
+  "complete": 3.935,
+  "actionable": 2.665,
+  "overall": 3.946,
+  "overall_stdev": 1.738
+ }
+}

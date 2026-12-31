@@ -60,9 +60,11 @@ def cmd_prepare(args):
             })
     rng.shuffle(records)
 
-    out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
-    out_csv = out if out.suffix == ".csv" else out / "annotations.csv"
+    # --out 给的是 CSV 文件路径：只创建它的父目录，不要把文件路径本身当成目录去创建
+    out_csv = Path(args.out)
+    if out_csv.suffix.lower() != ".csv":
+        out_csv = out_csv / "annotations.csv"
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
     key_json = out_csv.with_name(out_csv.stem + "_blind_key.json")
 
     key_map = []

@@ -72,8 +72,11 @@ def main():
         log_p = Path(args.out_dir) / f"{args.name}_server.log"
         log_p.parent.mkdir(parents=True, exist_ok=True)
         lf = log_p.open("w", encoding="utf-8")
+        # Windows 启动子进程时不会按当前目录查找可执行文件，这里统一转成绝对路径
+        bin_abs = str(Path(args.launch_bin).resolve())
+        model_abs = str(Path(args.model_file).resolve())
         cmd = [
-            args.launch_bin, "-m", args.model_file,
+            bin_abs, "-m", model_abs,
             "-ngl", str(args.ngl), "-t", str(args.threads),
             "-c", str(args.ctx), "--port", str(args.port),
             "--host", "127.0.0.1",
@@ -90,19 +93,39 @@ def main():
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    # 分批保存：每评完一题就把结果追加写入文件。这样即使任务中途被打断（例如内存不足），已完成的题目也不会丢失；
+    # 重跑时读取已完成的部分，从断点继续。
+    part_path = out_dir / f"{args.name}_predictions.partial.jsonl"
+    done_ids = set()
+    predictions = []
+    if part_path.exists():
+        for line in part_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                p = json.loads(line)
+            except ValueError:
+                continue
+            predictions.append(p)
+            done_ids.add(p["id"])
+        if predictions:
+            print(f"[断点续跑] 已完成 {len(predictions)} 题，继续评测剩余题目", flush=True)
 
     recs = [json.loads(l) for l in open(args.test_data, encoding="utf-8") if l.strip()]
     if args.max_test_samples > 0:
         recs = recs[: args.max_test_samples]
+    recs = [r for r in recs if r.get("id", r.get("qid")) not in done_ids]
 
     sess = requests.Session()
     sess.trust_env = False  # 本机 127.0.0.1 直连，不走代理
 
-    predictions = []
+    pred_tps_list = [p["decode_tps"] for p in predictions if p.get("decode_tps")]
+    ttft_ms_list = [p["ttft_ms"] for p in predictions if p.get("ttft_ms")]
+    e2e_ms_list = [p["gen_time_sec"] * 1000.0 for p in predictions]
+    # 预填充速度（prompt tokens/s）在逐题记录里没有保存，续跑时无法恢复，只统计本次运行的部分
     prompt_tps_list = []
-    pred_tps_list = []
-    ttft_ms_list = []
-    e2e_ms_list = []
+
+    partial_f = open(part_path, "a", encoding="utf-8")
 
     t_all0 = time.perf_counter()
     for idx, item in enumerate(recs, 1):
@@ -146,7 +169,7 @@ def main():
             ttft_ms_list.append(prompt_ms)
         e2e_ms_list.append(e2e_ms)
 
-        predictions.append({
+        pred = {
             "id": item.get("id", item.get("qid", f"test_{idx}")),
             "question": item["question"],
             "gold_answer": item["target_short"],
@@ -159,12 +182,21 @@ def main():
             "ttft_ms": round(prompt_ms, 1),
             "decode_tps": round(pred_tps, 2),
             **sc,
-        })
+        }
+        predictions.append(pred)
+        partial_f.write(json.dumps(pred, ensure_ascii=False) + "\n")
+        partial_f.flush()
 
         if idx % 10 == 0 or idx == len(recs):
             mean_acc = 100.0 * sum(p["kp_soft_recall"] for p in predictions) / len(predictions)
             mean_t = sum(p["gen_time_sec"] for p in predictions) / len(predictions)
-            print(f"  [{args.name}] {idx}/{len(recs)} 完成，平均软覆盖率={mean_acc:.1f}%，平均端到端耗时={mean_t:.2f}s", flush=True)
+            print(f"  [{args.name}] 本次 {idx}/{len(recs)}，累计 {len(predictions)} 题，平均软覆盖率={mean_acc:.1f}%，平均端到端耗时={mean_t:.2f}s", flush=True)
+
+    partial_f.close()
+    # 全部评完后，结果按测试集的原始顺序整理（断点续跑时追加的顺序可能不同）
+    order = {r.get("id", r.get("qid")): i for i, r in enumerate(json.loads(l) for l in open(args.test_data, encoding="utf-8") if l.strip())}
+    predictions.sort(key=lambda p: order.get(p["id"], len(order)))
+    part_path.unlink(missing_ok=True)
 
     proc_total_sec = time.perf_counter() - t_all0
     model_bytes = Path(args.model_file).stat().st_size if Path(args.model_file).exists() else 0

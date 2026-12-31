@@ -1,0 +1,19 @@
+{
+  "base_model": "../models/Qwen2.5-1.5B-Instruct",
+  "adapter": "outputs/formal_v1/lora_cot_sft",
+  "source_train_file": "C:\\Users\\20527\\Desktop\\作业\\大模型原理与应用\\edge-posttrain\\data\\generated_official_v1\\master_train.jsonl",
+  "num_questions_sampled": 200,
+  "k_samples": 6,
+  "temperature": 0.9,
+  "total_trajectories": 1200,
+  "passed_trajectories": 182,
+  "pass_rate_pct": 15.17,
+  "covered_questions": 61,
+  "coverage_pct": 30.5,
+  "sft_items_kept": 61,
+  "dpo_pairs_generated": 52,
+  "num_threshold": 0.6,
+  "soft_threshold": 0.45,
+  "elapsed_sec": 3085.0,
+  "seed": 42
+}

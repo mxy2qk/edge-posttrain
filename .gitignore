@@ -44,3 +44,14 @@ data/generated_official_v1/
 data/human_review/
 results/formal_v1/
 outputs/formal_v1/
+
+# llama.cpp 源码（只用于模型格式转换，第三方代码不入 git；用 tools/llama_convert/README.md 记录来源）
+tools/llama_convert/
+# 评测与打分过程的运行日志、临时进度文件
+results/**/*.log
+*.partial.jsonl
+models_gguf/_*.json
+# 冒烟/试探性实验的原始采样数据（保留汇总 json）
+data/rft_pilot/sampled_all.jsonl
+data/rft_pilot/dpo_pairs.jsonl
+data/rft_pilot/rft_sft_data.jsonl
