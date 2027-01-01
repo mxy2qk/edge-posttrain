@@ -55,3 +55,6 @@ models_gguf/_*.json
 data/rft_pilot/sampled_all.jsonl
 data/rft_pilot/dpo_pairs.jsonl
 data/rft_pilot/rft_sft_data.jsonl
+
+# 报告本地 Word 预览 PDF
+results/report_preview*.pdf

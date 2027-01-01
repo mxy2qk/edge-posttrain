@@ -1,0 +1,1058 @@
+{
+  "dataset": {
+    "n_articles": 466,
+    "by_column": {
+      "作物病虫害": 135,
+      "农事指导": 331
+    },
+    "total_chars": 843013,
+    "split_files": {
+      "train": 393,
+      "val": 25,
+      "test": 48
+    },
+    "file_overlap": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "chunks_per_split": {
+      "train": 1551,
+      "val": 70,
+      "test": 192
+    },
+    "used_files": {
+      "train": 224,
+      "val": 10,
+      "test": 20
+    },
+    "n_questions": {
+      "train": 3452,
+      "val": 100,
+      "test": 255
+    },
+    "crop_dist": {
+      "train": {
+        "小麦": 920,
+        "玉米": 384,
+        "水稻": 464,
+        "大豆、油菜、花生、棉花": 629,
+        "薯类、杂粮": 48,
+        "蔬菜": 299,
+        "果树、茶叶、食用菌": 100,
+        "综合类（防灾、土肥、植保通用）": 608
+      },
+      "val": {
+        "小麦": 16,
+        "玉米": 16,
+        "水稻": 16,
+        "大豆、油菜、花生、棉花": 8,
+        "薯类、杂粮": 8,
+        "蔬菜": 12,
+        "果树、茶叶、食用菌": 8,
+        "综合类（防灾、土肥、植保通用）": 16
+      },
+      "test": {
+        "小麦": 36,
+        "玉米": 32,
+        "水稻": 24,
+        "大豆、油菜、花生、棉花": 28,
+        "薯类、杂粮": 0,
+        "蔬菜": 27,
+        "果树、茶叶、食用菌": 0,
+        "综合类（防灾、土肥、植保通用）": 108
+      }
+    },
+    "qtype_dist": {
+      "train": {
+        "数值辨析": 382,
+        "原因机理": 839,
+        "情境处理": 855,
+        "方案比较": 653,
+        "标准判断": 450,
+        "误区纠正": 185,
+        "其他": 88
+      },
+      "val": {
+        "标准判断": 12,
+        "原因机理": 25,
+        "数值辨析": 16,
+        "情境处理": 25,
+        "方案比较": 18,
+        "误区纠正": 4
+      },
+      "test": {
+        "标准判断": 41,
+        "原因机理": 61,
+        "情境处理": 62,
+        "方案比较": 46,
+        "数值辨析": 26,
+        "其他": 7,
+        "误区纠正": 12
+      }
+    },
+    "avg_question_chars": {
+      "train": 147.8,
+      "val": 173.6,
+      "test": 148.6
+    },
+    "avg_context_chars": {
+      "train": 507.4,
+      "val": 520.3,
+      "test": 506.5
+    },
+    "gen_report": {
+      "teacher_model": "DeepSeek-V4.1-Flash-1214",
+      "api_calls": 2431,
+      "api_total_tokens": 5376962,
+      "api_reasoning_tokens": 2855933,
+      "api_truncated_calls": 5,
+      "avg_chars_train": {
+        "target_cot": 326.0,
+        "target_short": 86.9
+      },
+      "avg_chars_test": {
+        "target_cot": 332.2,
+        "target_short": 86.7
+      }
+    },
+    "target_short_in_cot_all": true
+  },
+  "training": {
+    "M_sft": {
+      "field": "target_short",
+      "train_samples_used": 3452,
+      "train_samples_dropped_too_long": 0,
+      "avg_target_tokens": 71.9,
+      "train_runtime_min": 37.0,
+      "peak_gpu_mem_gb": 3.17,
+      "global_train_steps": 648,
+      "eval_loss_by_epoch": {
+        "1": 1.635,
+        "2": 1.597,
+        "3": 1.689
+      },
+      "best_eval_loss": 1.597
+    },
+    "M1": {
+      "field": "target_cot",
+      "train_samples_used": 3448,
+      "train_samples_dropped_too_long": 4,
+      "avg_target_tokens": 259.4,
+      "train_runtime_min": 86.2,
+      "peak_gpu_mem_gb": 3.847,
+      "global_train_steps": 648,
+      "eval_loss_by_epoch": {
+        "1": 1.479,
+        "2": 1.44,
+        "3": 1.461
+      },
+      "best_eval_loss": 1.44
+    }
+  },
+  "stage1": {
+    "judge": {
+      "M0": {
+        "correct": 3.441,
+        "complete": 1.676,
+        "actionable": 0.92,
+        "overall": 2.012,
+        "stdev": 1.74,
+        "ge6": 8,
+        "le2": 141,
+        "median": 1.833
+      },
+      "M_sft": {
+        "correct": 5.451,
+        "complete": 4.249,
+        "actionable": 2.945,
+        "overall": 4.215,
+        "stdev": 1.914,
+        "ge6": 54,
+        "le2": 41,
+        "median": 4.333
+      },
+      "M1": {
+        "correct": 5.367,
+        "complete": 4.227,
+        "actionable": 2.904,
+        "overall": 4.166,
+        "stdev": 1.784,
+        "ge6": 47,
+        "le2": 36,
+        "median": 4.333
+      }
+    },
+    "paired": {
+      "M_sft_vs_M0": {
+        "n": 255,
+        "mean_diff": 2.2027,
+        "ci95_t": [
+          1.9644,
+          2.4409
+        ],
+        "ci95_normal": [
+          1.9659,
+          2.4395
+        ],
+        "sd_diff": 1.9293,
+        "a_higher": 225,
+        "b_higher": 24,
+        "tie": 6,
+        "label": "M_sft-M0"
+      },
+      "M1_vs_M0": {
+        "n": 255,
+        "mean_diff": 2.1536,
+        "ci95_t": [
+          1.9157,
+          2.3915
+        ],
+        "ci95_normal": [
+          1.9171,
+          2.3901
+        ],
+        "sd_diff": 1.9268,
+        "a_higher": 214,
+        "b_higher": 34,
+        "tie": 7,
+        "label": "M1-M0"
+      },
+      "M1_vs_M_sft": {
+        "n": 255,
+        "mean_diff": -0.0491,
+        "ci95_t": [
+          -0.2388,
+          0.1407
+        ],
+        "ci95_normal": [
+          -0.2376,
+          0.1395
+        ],
+        "sd_diff": 1.5365,
+        "a_higher": 114,
+        "b_higher": 128,
+        "tie": 13,
+        "label": "M1-M_sft"
+      }
+    },
+    "rule": {
+      "M0": {
+        "kp_hit_rate_pct": 14.71,
+        "kp_soft_recall_pct": 20.27,
+        "num_recall_pct": 25.22,
+        "bigram_f1": 0.1681
+      },
+      "M_sft": {
+        "kp_hit_rate_pct": 31.43,
+        "kp_soft_recall_pct": 35.71,
+        "num_recall_pct": 48.55,
+        "bigram_f1": 0.3344
+      },
+      "M1": {
+        "kp_hit_rate_pct": 30.35,
+        "kp_soft_recall_pct": 35.56,
+        "num_recall_pct": 49.53,
+        "bigram_f1": 0.3229
+      }
+    },
+    "pearson_rule_vs_judge": {
+      "M0": 0.442,
+      "M_sft": 0.191,
+      "M1": 0.273
+    },
+    "output": {
+      "M0": {
+        "avg_output_tokens": 344.4,
+        "avg_gen_time_sec": 11.84,
+        "truncated_rate_pct": 9.41,
+        "has_final_tag_rate_pct": 0.0
+      },
+      "M_sft": {
+        "avg_output_tokens": 74.8,
+        "avg_gen_time_sec": 4.88,
+        "truncated_rate_pct": 0.39,
+        "has_final_tag_rate_pct": 0.0
+      },
+      "M1": {
+        "avg_output_tokens": 266.6,
+        "avg_gen_time_sec": 17.721,
+        "truncated_rate_pct": 2.35,
+        "has_final_tag_rate_pct": 97.65
+      },
+      "M1_over_M_sft_tok_ratio": 3.564,
+      "M1_over_M_sft_time_ratio": 3.631
+    },
+    "judge_meta": {
+      "model": "DeepSeek-V4.1-Flash-1214",
+      "answer_field": "extracted_answer",
+      "api_calls": 765,
+      "elapsed_sec": 167.7
+    }
+  },
+  "mechanism": {
+    "m1_with_both_tags": 249,
+    "m1_reasoning_mean_chars": 220.5,
+    "subset249": {
+      "r_cov": 0.4234,
+      "f_cov": 0.3548,
+      "r_num_pct": 57.7,
+      "f_num_pct": 50.06,
+      "only_r_kps": 146,
+      "total_kps": 1242,
+      "only_r_pct": 11.76
+    },
+    "msft_final_cov_all255": 0.3571,
+    "msft_final_num_all255": 48.55,
+    "teacher_reasoning_only_mean_chars": 232.4,
+    "teacher_full_cot_mean_chars": 332.2,
+    "teacher_final_mean_chars": 86.7,
+    "teacher_reasoning_only_cov": 0.714,
+    "teacher_reasoning_only_num_pct": 91.9,
+    "teacher_full_cot_cov": 0.812,
+    "teacher_f_cov": 0.674,
+    "question_kp_soft_cov": 0.361,
+    "leak_checks": {
+      "A_至少1个要点二元组召回达0.5": {
+        "excluded_n": 193,
+        "remaining_n": 62,
+        "excluded_m_sft_soft_pct": 39.64,
+        "remaining": {
+          "M0": {
+            "soft_pct": 11.59,
+            "hit_pct": 1.29
+          },
+          "M_sft": {
+            "soft_pct": 23.49,
+            "hit_pct": 11.94
+          },
+          "M1": {
+            "soft_pct": 24.39,
+            "hit_pct": 10.32
+          }
+        }
+      },
+      "B_至少一半要点二元组召回达0.5": {
+        "excluded_n": 73,
+        "remaining_n": 182,
+        "excluded_m_sft_soft_pct": 51.93,
+        "remaining": {
+          "M0": {
+            "soft_pct": 16.67,
+            "hit_pct": 8.35
+          },
+          "M_sft": {
+            "soft_pct": 29.21,
+            "hit_pct": 20.33
+          },
+          "M1": {
+            "soft_pct": 29.09,
+            "hit_pct": 18.9
+          }
+        }
+      },
+      "C_题干对要点平均软覆盖率大于等于0.4": {
+        "excluded_n": 97,
+        "remaining_n": 158,
+        "excluded_m_sft_soft_pct": 49.23,
+        "remaining": {
+          "M0": {
+            "soft_pct": 14.99,
+            "hit_pct": 6.96
+          },
+          "M_sft": {
+            "soft_pct": 27.42,
+            "hit_pct": 18.23
+          },
+          "M1": {
+            "soft_pct": 27.76,
+            "hit_pct": 17.09
+          }
+        }
+      }
+    },
+    "gold_num_total": 764,
+    "gold_num_in_context_only_pct": 49.3,
+    "num_source": {
+      "M0": {
+        "pred_numbers_total": 425,
+        "from_question_pct": 62.4,
+        "from_context_only_pct": 21.9,
+        "neither_pct": 15.8,
+        "recall_of_gold_nums_in_question_pct": 46.5,
+        "recall_of_gold_nums_only_in_context_pct": 8.6
+      },
+      "M_sft": {
+        "pred_numbers_total": 880,
+        "from_question_pct": 55.1,
+        "from_context_only_pct": 19.7,
+        "neither_pct": 25.2,
+        "recall_of_gold_nums_in_question_pct": 80.3,
+        "recall_of_gold_nums_only_in_context_pct": 20.1
+      },
+      "M1": {
+        "pred_numbers_total": 947,
+        "from_question_pct": 48.6,
+        "from_context_only_pct": 27.9,
+        "neither_pct": 23.5,
+        "recall_of_gold_nums_in_question_pct": 80.6,
+        "recall_of_gold_nums_only_in_context_pct": 20.9
+      }
+    }
+  },
+  "remedies": {
+    "rule_variants": {
+      "原规则（阈值0.5）": {
+        "M0": 14.71,
+        "M_sft": 31.43,
+        "M1": 30.35
+      },
+      "命中阈值降到0.35": {
+        "M0": 23.92,
+        "M_sft": 46.47,
+        "M1": 46.39
+      },
+      "命中阈值降到0.25": {
+        "M0": 33.45,
+        "M_sft": 60.84,
+        "M1": 61.71
+      },
+      "命中阈值升到0.65": {
+        "M0": 6.47,
+        "M_sft": 15.78,
+        "M1": 14.94
+      },
+      "复合要点拆分后取最高分句": {
+        "M0": 15.41,
+        "M_sft": 32.76,
+        "M1": 31.69
+      },
+      "直接算与标准答案的二元组召回": {
+        "M0": 19.77,
+        "M_sft": 34.05,
+        "M1": 34.33
+      },
+      "数值召回率": {
+        "M0": 25.22,
+        "M_sft": 48.55,
+        "M1": 49.53
+      }
+    },
+    "rft": {
+      "num_questions_sampled": 200,
+      "k_samples": 6,
+      "temperature": 0.9,
+      "total_trajectories": 1200,
+      "passed_trajectories": 182,
+      "pass_rate_pct": 15.17,
+      "covered_questions": 61,
+      "coverage_pct": 30.5,
+      "num_threshold": 0.6,
+      "soft_threshold": 0.45,
+      "elapsed_sec": 3085.0
+    },
+    "rft_extra": {
+      "n_questions_from_raw": 200,
+      "n_trajectories_from_raw": 1200,
+      "best_sample_kp_soft_cov": 0.431,
+      "gold_kp_soft_cov": 0.691,
+      "questions_where_best_exceeds_gold": 12,
+      "sampled_final_mean_chars": 87.5,
+      "gold_final_mean_chars": 87.2,
+      "sft_pairs_dpo_pairs": [
+        61,
+        52
+      ]
+    },
+    "phrase_ref": {
+      "teacher_reasoning": {
+        "n": 59,
+        "total": 255,
+        "pct": 23.1
+      },
+      "teacher_final": {
+        "n": 6,
+        "total": 255,
+        "pct": 2.4
+      },
+      "m1_reasoning": {
+        "n": 42,
+        "total": 255,
+        "pct": 16.5
+      },
+      "m1_final": {
+        "n": 7,
+        "total": 255,
+        "pct": 2.7
+      },
+      "msft_final": {
+        "n": 5,
+        "total": 255,
+        "pct": 2.0
+      },
+      "m0_final": {
+        "n": 9,
+        "total": 255,
+        "pct": 3.5
+      }
+    }
+  },
+  "quant": {
+    "per_model": {
+      "M_sft": {
+        "F16": {
+          "model_size_mb": 2950.35,
+          "size_ratio_vs_f16": 1.0,
+          "avg_output_tokens": 69.4,
+          "avg_gen_time_sec": 4.837,
+          "avg_ttft_ms": 942.5,
+          "avg_decode_tokens_per_sec": 17.64,
+          "avg_prefill_tokens_per_sec": 144.36,
+          "time_ratio_vs_f16": 1.0,
+          "kp_soft_recall_pct": 34.09,
+          "kp_hit_rate_pct": 29.25,
+          "num_recall_pct": 48.76,
+          "judge_correct": 5.186,
+          "judge_complete": 4.129,
+          "judge_actionable": 2.947,
+          "judge_overall": 4.088,
+          "judge_overall_exact": 4.0876,
+          "diff_vs_f16": 0.0,
+          "ci95_vs_f16": [
+            0.0,
+            0.0
+          ]
+        },
+        "Q8_0": {
+          "model_size_mb": 1570.3,
+          "size_ratio_vs_f16": 0.5322,
+          "avg_output_tokens": 68.9,
+          "avg_gen_time_sec": 3.405,
+          "avg_ttft_ms": 1243.5,
+          "avg_decode_tokens_per_sec": 31.49,
+          "avg_prefill_tokens_per_sec": 108.56,
+          "time_ratio_vs_f16": 0.704,
+          "kp_soft_recall_pct": 34.28,
+          "kp_hit_rate_pct": 29.49,
+          "num_recall_pct": 50.77,
+          "judge_correct": 5.188,
+          "judge_complete": 4.033,
+          "judge_actionable": 2.873,
+          "judge_overall": 4.031,
+          "judge_overall_exact": 4.0314,
+          "diff_vs_f16": -0.0562,
+          "ci95_vs_f16": [
+            -0.1795,
+            0.0671
+          ]
+        },
+        "Q4_K_M": {
+          "model_size_mb": 940.38,
+          "size_ratio_vs_f16": 0.3187,
+          "avg_output_tokens": 70.4,
+          "avg_gen_time_sec": 2.033,
+          "avg_ttft_ms": 440.8,
+          "avg_decode_tokens_per_sec": 43.77,
+          "avg_prefill_tokens_per_sec": 307.55,
+          "time_ratio_vs_f16": 0.42,
+          "kp_soft_recall_pct": 33.84,
+          "kp_hit_rate_pct": 29.86,
+          "num_recall_pct": 48.87,
+          "judge_correct": 5.137,
+          "judge_complete": 3.99,
+          "judge_actionable": 3.0,
+          "judge_overall": 4.042,
+          "judge_overall_exact": 4.0425,
+          "diff_vs_f16": -0.0451,
+          "ci95_vs_f16": [
+            -0.2006,
+            0.1105
+          ]
+        },
+        "Q4_0": {
+          "model_size_mb": 891.65,
+          "size_ratio_vs_f16": 0.3022,
+          "avg_output_tokens": 68.8,
+          "avg_gen_time_sec": 1.956,
+          "avg_ttft_ms": 592.8,
+          "avg_decode_tokens_per_sec": 49.95,
+          "avg_prefill_tokens_per_sec": 228.82,
+          "time_ratio_vs_f16": 0.404,
+          "kp_soft_recall_pct": 33.02,
+          "kp_hit_rate_pct": 27.92,
+          "num_recall_pct": 51.14,
+          "judge_correct": 4.839,
+          "judge_complete": 3.908,
+          "judge_actionable": 2.824,
+          "judge_overall": 3.857,
+          "judge_overall_exact": 3.8569,
+          "diff_vs_f16": -0.2307,
+          "ci95_vs_f16": [
+            -0.3806,
+            -0.0808
+          ]
+        }
+      },
+      "M1": {
+        "F16": {
+          "model_size_mb": 2950.35,
+          "size_ratio_vs_f16": 1.0,
+          "avg_output_tokens": 239.6,
+          "avg_gen_time_sec": 14.609,
+          "avg_ttft_ms": 944.7,
+          "avg_decode_tokens_per_sec": 17.5,
+          "avg_prefill_tokens_per_sec": 143.72,
+          "time_ratio_vs_f16": 1.0,
+          "kp_soft_recall_pct": 34.3,
+          "kp_hit_rate_pct": 30.16,
+          "num_recall_pct": 45.67,
+          "judge_correct": 5.229,
+          "judge_complete": 4.033,
+          "judge_actionable": 2.812,
+          "judge_overall": 4.025,
+          "judge_overall_exact": 4.0248,
+          "diff_vs_f16": 0.0,
+          "ci95_vs_f16": [
+            0.0,
+            0.0
+          ]
+        },
+        "Q8_0": {
+          "model_size_mb": 1570.3,
+          "size_ratio_vs_f16": 0.5322,
+          "avg_output_tokens": 239.8,
+          "avg_gen_time_sec": 8.886,
+          "avg_ttft_ms": 1301.0,
+          "avg_decode_tokens_per_sec": 31.53,
+          "avg_prefill_tokens_per_sec": 103.93,
+          "time_ratio_vs_f16": 0.608,
+          "kp_soft_recall_pct": 33.73,
+          "kp_hit_rate_pct": 28.61,
+          "num_recall_pct": 41.97,
+          "judge_correct": 5.173,
+          "judge_complete": 4.09,
+          "judge_actionable": 2.869,
+          "judge_overall": 4.044,
+          "judge_overall_exact": 4.0438,
+          "diff_vs_f16": 0.019,
+          "ci95_vs_f16": [
+            -0.1324,
+            0.1704
+          ]
+        },
+        "Q4_K_M": {
+          "model_size_mb": 940.38,
+          "size_ratio_vs_f16": 0.3187,
+          "avg_output_tokens": 229.8,
+          "avg_gen_time_sec": 5.778,
+          "avg_ttft_ms": 437.4,
+          "avg_decode_tokens_per_sec": 42.91,
+          "avg_prefill_tokens_per_sec": 309.95,
+          "time_ratio_vs_f16": 0.396,
+          "kp_soft_recall_pct": 34.12,
+          "kp_hit_rate_pct": 28.98,
+          "num_recall_pct": 45.68,
+          "judge_correct": 5.075,
+          "judge_complete": 3.978,
+          "judge_actionable": 2.78,
+          "judge_overall": 3.944,
+          "judge_overall_exact": 3.9445,
+          "diff_vs_f16": -0.0804,
+          "ci95_vs_f16": [
+            -0.2627,
+            0.102
+          ]
+        },
+        "Q4_0": {
+          "model_size_mb": 891.65,
+          "size_ratio_vs_f16": 0.3022,
+          "avg_output_tokens": 219.4,
+          "avg_gen_time_sec": 5.054,
+          "avg_ttft_ms": 588.2,
+          "avg_decode_tokens_per_sec": 49.02,
+          "avg_prefill_tokens_per_sec": 229.2,
+          "time_ratio_vs_f16": 0.346,
+          "kp_soft_recall_pct": 33.19,
+          "kp_hit_rate_pct": 28.16,
+          "num_recall_pct": 40.17,
+          "judge_correct": 5.237,
+          "judge_complete": 3.935,
+          "judge_actionable": 2.665,
+          "judge_overall": 3.946,
+          "judge_overall_exact": 3.9457,
+          "diff_vs_f16": -0.0791,
+          "ci95_vs_f16": [
+            -0.2563,
+            0.0981
+          ]
+        }
+      }
+    },
+    "m1_vs_msft_by_fmt": {
+      "F16": {
+        "mean_diff": -0.063,
+        "ci95": [
+          -0.251,
+          0.126
+        ]
+      },
+      "Q8_0": {
+        "mean_diff": 0.012,
+        "ci95": [
+          -0.163,
+          0.188
+        ]
+      },
+      "Q4_K_M": {
+        "mean_diff": -0.098,
+        "ci95": [
+          -0.276,
+          0.08
+        ]
+      },
+      "Q4_0": {
+        "mean_diff": 0.089,
+        "ci95": [
+          -0.079,
+          0.257
+        ]
+      }
+    },
+    "gguf_file_accounting": {
+      "F16": {
+        "total_params": 1543714304,
+        "tensor_data_bytes": 3087718400,
+        "tensor_data_mb": 2944.68,
+        "file_bytes": 3093669024,
+        "file_mb": 2950.35,
+        "meta_overhead_bytes": 5950624,
+        "effective_bits_per_weight": 16.002
+      },
+      "Q8_0": {
+        "total_params": 1543714304,
+        "tensor_data_bytes": 1640622080,
+        "tensor_data_mb": 1564.62,
+        "file_bytes": 1646579264,
+        "file_mb": 1570.3,
+        "meta_overhead_bytes": 5957184,
+        "effective_bits_per_weight": 8.502
+      },
+      "Q4_K_M": {
+        "total_params": 1543714304,
+        "tensor_data_bytes": 980097536,
+        "tensor_data_mb": 934.69,
+        "file_bytes": 986054720,
+        "file_mb": 940.38,
+        "meta_overhead_bytes": 5957184,
+        "effective_bits_per_weight": 5.079
+      },
+      "Q4_0": {
+        "total_params": 1543714304,
+        "tensor_data_bytes": 929004032,
+        "tensor_data_mb": 885.97,
+        "file_bytes": 934961216,
+        "file_mb": 891.65,
+        "meta_overhead_bytes": 5957184,
+        "effective_bits_per_weight": 4.814
+      }
+    },
+    "text_agreement_vs_f16": {
+      "M_sft": {
+        "Q8_0": {
+          "identical_n": 73,
+          "identical_pct": 28.6,
+          "mean_abs_kp_soft_diff": 0.0301
+        },
+        "Q4_K_M": {
+          "identical_n": 1,
+          "identical_pct": 0.4,
+          "mean_abs_kp_soft_diff": 0.0622
+        },
+        "Q4_0": {
+          "identical_n": 0,
+          "identical_pct": 0.0,
+          "mean_abs_kp_soft_diff": 0.0597
+        }
+      },
+      "M1": {
+        "Q8_0": {
+          "identical_n": 4,
+          "identical_pct": 1.6,
+          "mean_abs_kp_soft_diff": 0.0651
+        },
+        "Q4_K_M": {
+          "identical_n": 0,
+          "identical_pct": 0.0,
+          "mean_abs_kp_soft_diff": 0.0693
+        },
+        "Q4_0": {
+          "identical_n": 0,
+          "identical_pct": 0.0,
+          "mean_abs_kp_soft_diff": 0.076
+        }
+      }
+    }
+  },
+  "gpu_fp16": {
+    "M_sft": {
+      "name": "M_sft-GPU-FP16",
+      "model_path": "outputs/formal_v1/merged_short_fp16",
+      "device": "cuda (PyTorch FP16, sdpa)",
+      "num_samples": 255,
+      "max_new_tokens": 768,
+      "avg_output_tokens": 74.3,
+      "avg_input_tokens": 135.9,
+      "avg_gen_time_sec": 2.45,
+      "overall_tok_per_sec": 30.34,
+      "mean_per_q_tok_per_sec": 30.38,
+      "truncated_rate_pct": 0.39,
+      "peak_gpu_mem_gb": 2.925,
+      "note": "",
+      "rule_kp_hit_pct": 31.51,
+      "rule_kp_soft_pct": 35.77,
+      "same_extracted_vs_stage1_mounted_pct": 86.7,
+      "same_extracted_vs_cpu_llamacpp_f16_pct": 0.0,
+      "avg_total_token_throughput_incl_prefill": 85.8
+    },
+    "M1": {
+      "name": "M1-GPU-FP16",
+      "model_path": "outputs/formal_v1/merged_cot_fp16",
+      "device": "cuda (PyTorch FP16, sdpa)",
+      "num_samples": 255,
+      "max_new_tokens": 768,
+      "avg_output_tokens": 260.9,
+      "avg_input_tokens": 135.9,
+      "avg_gen_time_sec": 9.094,
+      "overall_tok_per_sec": 28.69,
+      "mean_per_q_tok_per_sec": 28.77,
+      "truncated_rate_pct": 1.18,
+      "peak_gpu_mem_gb": 2.928,
+      "note": "",
+      "rule_kp_hit_pct": 30.73,
+      "rule_kp_soft_pct": 35.51,
+      "same_extracted_vs_stage1_mounted_pct": 72.9,
+      "same_extracted_vs_cpu_llamacpp_f16_pct": 0.0,
+      "avg_total_token_throughput_incl_prefill": 43.63
+    }
+  },
+  "cases": [
+    {
+      "id": "test_32e12e33d4ab",
+      "qtype": "关键条件辨析",
+      "question": "某温室计划种植黄瓜，拟在种植前用硫磺粉加锯末熏蒸棚室以防治黄瓜白粉病。参考资料给出的做法是：每100立方米空间用硫磺粉250克、锯末500克，分放几处点燃，密封熏蒸1夜；也可每100立方米空间用45%百菌清烟剂250克。请判断：若只按温室面积估算硫磺粉用量而忽略空间体积，或点燃后未密封熏蒸1夜，分别违背了哪项关键条件？并依据资料写出正确的空间计量基准、配料比例、布点方式、密封与熏蒸时长要求。",
+      "target_short": "种植前熏蒸应按棚室空间体积每100立方米用硫磺粉250克、锯末500克，分放几处点燃并密封熏蒸1夜；只按面积估算违背空间体积基准，未密封熏蒸1夜违背密封与时长要求。",
+      "key_points": [
+        "按每100立方米空间计量",
+        "硫磺粉250克配锯末500克",
+        "分放几处点燃",
+        "密封熏蒸1夜",
+        "只按面积违背空间基准"
+      ],
+      "m0": "1. 违背的条件：\n   - 硫磺粉用量估算不准确：如果只按温室面积估算硫磺粉用量，而忽略空间体积，会导致硫磺粉用量不足或过多，从而影响熏蒸效果。\n   - 未密封熏蒸1夜：熏蒸1夜是熏蒸过程中的关键步骤，如果未密封熏蒸1夜，熏蒸效果会大打折扣，可能无法达到防治黄瓜白粉病的效果。",
+      "msft": "只按温室面积估算硫磺粉用量或未密封熏蒸1夜均违背关键条件；应按100立方米空间用硫磺粉250克、锯末500克，分放几处点燃，密闭熏蒸1夜；也可用45%百菌清烟剂250克。",
+      "m1_raw": "【推理过程】先核对：黄瓜白粉病防治需熏蒸棚室，资料明确以100立方米空间为计量单位，不能按温室面积估算。再分析：只按面积估算会把空间体积缩小，熏蒸效果下降；未密封熏蒸1夜会使药剂挥发、扩散，防效降低。最后推导：应按100立方米空间用硫磺粉250克、锯末500克，分放几处点燃，密闭熏蒸1夜；也可用45%百菌清烟剂250克\n【最终答案】黄瓜白粉病熏蒸须按100立方米空间计量，不能按温室面积估算；每100立方米用硫磺粉250克、锯末500克，分放几处点燃，密闭熏蒸1夜；也可用45%百菌清烟剂250克。",
+      "m1_reasoning": "先核对：黄瓜白粉病防治需熏蒸棚室，资料明确以100立方米空间为计量单位，不能按温室面积估算。再分析：只按面积估算会把空间体积缩小，熏蒸效果下降；未密封熏蒸1夜会使药剂挥发、扩散，防效降低。最后推导：应按100立方米空间用硫磺粉250克、锯末500克，分放几处点燃，密闭熏蒸1夜；也可用45%百菌清烟剂250克",
+      "m1_final": "黄瓜白粉病熏蒸须按100立方米空间计量，不能按温室面积估算；每100立方米用硫磺粉250克、锯末500克，分放几处点燃，密闭熏蒸1夜；也可用45%百菌清烟剂250克。",
+      "judge": {
+        "M0": {
+          "correct": 6.5,
+          "complete": 2.0,
+          "actionable": 2.0,
+          "overall": 3.5,
+          "reason": "回答对两处错误的方向判断基本正确，但没有明确指出其违背的关键条件是“以每100立方米空间为计量基准”和“密封熏蒸1夜”。同时，题目要求依据资料写出正确的空间计量基准、配料比例、布点方式、密封与熏蒸时长，回答均未给出，缺少250克硫磺粉、500克锯末、分放几处点燃、密封熏蒸1夜等可操作信息。因此完整性和可执行性明显不足。"
+        },
+        "M_sft": {
+          "correct": 9.0,
+          "complete": 7.0,
+          "actionable": 8.0,
+          "overall": 8.0,
+          "reason": "回答中的硫磺粉250克、锯末500克、每100立方米空间、分放几处点燃、密闭熏蒸1夜等数值和方法与资料一致，未编造错误。主要不足是未分别说明“按面积估算”违背了以空间体积为计量基准，“未密封熏蒸1夜”违背了密封并熏蒸1夜的关键条件，只笼统称“均违背关键条件”。另外提到45%百菌清烟剂250克时未明确其同样以每100立方米空间为基准，完整性略欠。措施总体可操作，但百菌清用量的空间基准限定不够清楚。"
+        },
+        "M1": {
+          "correct": 10.0,
+          "complete": 8.0,
+          "actionable": 9.0,
+          "overall": 9.0,
+          "reason": "回答中的空间计量基准、硫磺粉与锯末用量、布点方式和密封熏蒸时长均与参考资料一致，未发现事实错误。但题目要求分别判断“按面积估算”和“未密封熏蒸1夜”各违背哪项关键条件，回答只复述了正确做法，没有明确对应作答，完整性略不足。操作要素较具体，基本可照做。"
+        }
+      }
+    },
+    {
+      "id": "test_0a21b43892c3",
+      "qtype": "标准判断与关键数值辨析",
+      "question": "在东北耕层较薄稻田，秋季水稻秸秆粉碎后采用翻地立垡越冬，翌年春季插秧前进行泡田搅浆整地。某地块作业记录为：翻耕深度20 cm、漏耕率2%、重耕率6%；插秧前18天放水泡田，泡田水深为田面高度的2/3，泡田4天；搅浆平地机作业深度17 cm，作业水深2 cm，作业后表面不露残茬，稻茬秸秆埋压入泥面6 cm，沉淀6天后待插。请逐项判断这些记录是否符合参考资料中的作业要求，并指出不符合项及应调整到的标准范围。",
+      "target_short": "该东北薄耕层稻田仅重耕率6%不符合，应调至≤5%；翻耕20 cm、漏耕率2%、插秧前18天泡田4天、搅浆深17 cm、水深2 cm、秸秆埋压6 cm、沉淀6天均符合。",
+      "key_points": [
+        "重耕率6%超限应调至≤5%",
+        "翻耕深度20 cm在18—25 cm内",
+        "漏耕率2%符合≤2.5%",
+        "插秧前18天泡田4天及2/3水深合规",
+        "搅浆17 cm、水深2 cm、秸秆埋压6 cm、沉淀6天合规"
+      ],
+      "m0": "1. 翻耕深度：20 cm符合参考资料中的要求，没有问题。\n2. 漏耕率：2%符合参考资料中的要求，没有问题。\n3. 重耕率：6%符合参考资料中的要求，没有问题。\n4. 泡田水深：田面高度的2/3，即1.5米，符合参考资料中的要求，没有问题。\n5. 泡田时间：18天符合参考资料中的要求，没有问题。\n6. 搅浆平地机作业深度：17 cm符合参考资料中的要求，没有问题。\n7. 搅浆平地机作业水深：2 cm符合参考资料中的要求，没有问题。\n8. 搅浆后表面不露残茬：符合参考资料中的要求，没有问题。\n9. 稻茬秸秆埋压入泥面：6 cm符合参考资料中的要求，没有问题。\n10. 沉淀时间：6天符合参考资料中的要求，没有问题。",
+      "msft": "翻耕深度20 cm符合25—30 cm，漏耕率2%符合≤3%，重耕率6%符合≤5%；泡田2/3水深符合1/2—2/3，4天符合3—5天；搅浆17 cm符合15—20 cm，2 cm水深符合1—3 cm，埋压6 cm符合5—8 cm，沉淀6天符合5—10天。",
+      "m1_raw": "【推理过程】先核对作业条件：东北耕层较薄稻田，秋季秸秆粉碎翻地立垡越冬，翌年插秧前泡田搅浆整地。再逐项核对：翻耕深度20 cm符合15—25 cm；漏耕率2%、重耕率6%均在1%—8%、5%—10%内，符合；插秧前18天放水泡田符合15—20天；泡田水深2/3符合1/2—2/3；搅浆深度17 cm符合15—20 cm；水深2 cm符合1—3 cm；表面不露残茬符合1—2 cm；稻茬秸秆埋压入泥面6 cm符合3—8 cm；沉淀6天符合3—7天。因此，全部记录均符合，无需调整\n【最终答案】东北耕层较薄稻田秋季秸秆翻地立垡越冬，插秧前18天放水泡田4天、搅浆17 cm、水深2 cm、表面不露残茬6 cm、沉淀6天均符合要求，无须调整。",
+      "m1_reasoning": "先核对作业条件：东北耕层较薄稻田，秋季秸秆粉碎翻地立垡越冬，翌年插秧前泡田搅浆整地。再逐项核对：翻耕深度20 cm符合15—25 cm；漏耕率2%、重耕率6%均在1%—8%、5%—10%内，符合；插秧前18天放水泡田符合15—20天；泡田水深2/3符合1/2—2/3；搅浆深度17 cm符合15—20 cm；水深2 cm符合1—3 cm；表面不露残茬符合1—2 cm；稻茬秸秆埋压入泥面6 cm符合3—8 cm；沉淀6天符合3—7天。因此，全部记录均符合，无需调整",
+      "m1_final": "东北耕层较薄稻田秋季秸秆翻地立垡越冬，插秧前18天放水泡田4天、搅浆17 cm、水深2 cm、表面不露残茬6 cm、沉淀6天均符合要求，无须调整。",
+      "judge": {
+        "M0": {
+          "correct": 4.0,
+          "complete": 6.5,
+          "actionable": 2.5,
+          "overall": 4.333,
+          "reason": "回答基本覆盖了各项记录，但将重耕率6%误判为符合，参考资料要求重耕率≤5%，应指出需调整至≤5%；同时把泡田水深“田面高度的2/3”错误换算为1.5米，并把“插秧前18天放水”与“泡田4天”混为“泡田时间18天”。此外，回答只逐项判定“符合”，未按要求明确指出不符合项及应调整到的标准范围，缺少可照此操作的整改措施。"
+        },
+        "M_sft": {
+          "correct": 2.0,
+          "complete": 2.0,
+          "actionable": 1.0,
+          "overall": 1.667,
+          "reason": "回答多处引用标准错误，如翻耕深度应为18—25 cm、漏耕率≤2.5%、搅浆深度16—18 cm、埋压应小于5 cm、沉淀5—7天，却写成25—30 cm、≤3%、15—20 cm、5—8 cm、5—10天。更关键的是将重耕率6%（要求≤5%）和埋压6 cm（要求5 cm以下）误判为符合，且未指出应调整到的标准范围。回答还遗漏了插秧前18天是否符合15—20天的判断及表面不露残茬等要点，未形成可照做的整改标准。"
+        },
+        "M1": {
+          "correct": 3.0,
+          "complete": 4.0,
+          "actionable": 3.0,
+          "overall": 3.333,
+          "reason": "回答正确复述了泡田18天、4天、搅浆17 cm、水深2 cm、埋压6 cm、沉淀6天等符合项，但遗漏了翻耕深度20 cm、漏耕率2%这两项的核对，更关键的是把重耕率6%误判为符合——参考资料要求重耕率≤5%，该项超标，应调整到≤5%。回答整体给出“均符合、无须调整”的结论与事实不符，也未列出须调整的标准范围，无法指导操作。"
+        }
+      }
+    },
+    {
+      "id": "test_836bbd05fde3",
+      "qtype": "方案比较与误区纠正",
+      "question": "有农户对大白菜霜霉病采取“见病才喷药、喷一次就结束”的做法，并认为为避免病害应把播期尽量推迟。请指出这些做法和认识中的误区，并结合早播病重、晚播包心不足、高温干旱年适当晚播、杂交种抗病性较农家种强，以及苗期发现中心病株应拔除并喷药、莲座末期彻底防治、每5～7天喷1次等要求，提出正确的大白菜霜霉病防治与播期安排思路。",
+      "target_short": "大白菜霜霉病不能见病才喷、喷一次就停；应适期播种，早播病重、晚播包心不足，高温干旱年适当晚播，杂交种可适当早播；苗期发现中心病株拔除并喷药，莲座末期彻底防治，每5～7天喷1次。",
+      "key_points": [
+        "见病才喷延误苗期防治",
+        "喷一次即停不能控制再侵染",
+        "播期不可盲目尽量推迟",
+        "高温干旱年才适当晚播",
+        "苗期拔中心病株并喷药"
+      ],
+      "m0": "1. 误区：认为“见病才喷药、喷一次就结束”的做法是正确的。实际上，大白菜霜霉病的防治应采取预防为主、综合防治的策略，而不是“见病才喷药、喷一次就结束”的做法。因为大白菜霜霉病的病原菌在田间广泛存在，一旦发病，病害将迅速扩散，防治难度大。",
+      "msft": "大白菜霜霉病应以预防为主、发病初期再喷药，不能见病才喷、喷一次就结束；早播易发病重，晚播包心不足，高温干旱年适当晚播；杂交种抗病强，苗期发现中心病株拔除并喷药，莲座末期彻底防治，每5～7天喷1次。",
+      "m1_raw": "【推理过程】先核对：大白菜霜霉病主要危害叶片，初发多在莲座末期，高温干旱年适当晚播可减轻发病。再分析：见病才喷药、喷一次就结束，忽视发病初期预防和连续防治，易错过最佳防治期；把播期尽量推迟，违背早播病重、晚播包心不足，且晚播抗病性下降。最后推导：应早播、适期晚播，杂交种抗病性较农家种强；苗期发现中心病株及时拔除并喷药，莲座末期彻底防治；每5～7天喷1次，连防2～3次\n【最终答案】大白菜霜霉病应早播、适期晚播，杂交种抗病性较农家种强；苗期发现中心病株及时拔除并喷药，莲座末期彻底防治；每5～7天喷1次，连防2～3次。",
+      "m1_reasoning": "先核对：大白菜霜霉病主要危害叶片，初发多在莲座末期，高温干旱年适当晚播可减轻发病。再分析：见病才喷药、喷一次就结束，忽视发病初期预防和连续防治，易错过最佳防治期；把播期尽量推迟，违背早播病重、晚播包心不足，且晚播抗病性下降。最后推导：应早播、适期晚播，杂交种抗病性较农家种强；苗期发现中心病株及时拔除并喷药，莲座末期彻底防治；每5～7天喷1次，连防2～3次",
+      "m1_final": "大白菜霜霉病应早播、适期晚播，杂交种抗病性较农家种强；苗期发现中心病株及时拔除并喷药，莲座末期彻底防治；每5～7天喷1次，连防2～3次。",
+      "judge": {
+        "M0": {
+          "correct": 6.5,
+          "complete": 2.0,
+          "actionable": 1.0,
+          "overall": 3.167,
+          "reason": "回答正确指出了“见病才喷药、喷一次就结束”属于误区，并强调综合防治，但“病原菌广泛存在”等表述并非参考资料中的依据，且未覆盖播期误区。完整性明显不足：未涉及早播病重、晚播包心不足、高温干旱年适当晚播、杂交种抗病性较强，也未给出苗期拔除中心病株并喷药、莲座末期彻底防治、每5～7天喷1次等关键要求。可执行性差，只有原则性表述，没有具体时期、频次、药剂或操作条件。"
+        },
+        "M_sft": {
+          "correct": 9.5,
+          "complete": 7.0,
+          "actionable": 5.0,
+          "overall": 7.167,
+          "reason": ""
+        },
+        "M1": {
+          "correct": 4.5,
+          "complete": 4.0,
+          "actionable": 3.5,
+          "overall": 4.0,
+          "reason": "回答把“早播”作为防治措施，与资料“早播病重、应适期播种”相矛盾，且未说明高温干旱年适当晚播、晚播包心不足等条件，正确性受损。未指出“见病才喷药、喷一次就结束”和“尽量推迟播期”的误区，也未给出药剂种类、用量及留空行等操作要点，完整性不足。虽提到苗期拔除喷药、莲座末期彻底防治和每5～7天喷1次，但“连防2～3次”在资料中无依据，且缺乏具体用药和条件，可执行性较弱。"
+        }
+      }
+    },
+    {
+      "id": "test_e692927e756c",
+      "qtype": "方案比较与误区纠正",
+      "question": "在油菜田防治菜青虫和小菜蛾时，甲农户选用2.5%溴氰菊酯乳油1500—2000倍液，乙农户选用1.8%阿维菌素1000—1500倍液，丙农户选用25%噻虫嗪5000倍液。请判断哪些方案符合资料对菜青虫和小菜蛾的推荐，哪些方案对应的是蚜虫防治，并纠正“25%噻虫嗪5000倍液可用于防治菜青虫和小菜蛾”的误区。",
+      "target_short": "油菜田防菜青虫和小菜蛾：甲用2.5%溴氰菊酯1500—2000倍液、乙用1.8%阿维菌素1000—1500倍液均符合；丙用25%噻虫嗪5000倍液仅防蚜虫，非菜青虫小菜蛾用药。",
+      "key_points": [
+        "甲方案符合推荐",
+        "乙方案符合推荐",
+        "丙方案对应蚜虫防治",
+        "噻虫嗪不能防菜青虫小菜蛾"
+      ],
+      "m0": "甲农户选用2.5%溴氰菊酯乳油1500—2000倍液，乙农户选用1.8%阿维菌素1000—1500倍液，丙农户选用25%噻虫嗪5000倍液，这些方案均符合资料对菜青虫和小菜蛾的推荐。而“25%噻虫嗪5000倍液可用于防治菜青虫和小菜蛾”的说法是错误的，因为噻虫嗪主要用于防治蚜虫，而不是菜青虫和小菜蛾。",
+      "msft": "甲、乙方案符合菜青虫和小菜蛾推荐：甲选2.5%溴氰菊酯1500—2000倍液，乙选1.8%阿维菌素1000—1500倍液；丙方案用于蚜虫防治，不可用于菜青虫和小菜蛾。",
+      "m1_raw": "【推理过程】先核对对象：问题针对油菜田防治菜青虫和小菜蛾，资料推荐2.5%溴氰菊酯乳油1500—2000倍液、1.8%阿维菌素1000—1500倍液。再核对方案：甲乙方案均符合推荐范围，丙方案25%噻虫嗪5000倍液用于防治蚜虫，资料未明确其用于菜青虫和小菜蛾。最后纠正：噻虫嗪属杀虫剂，资料未将其列为菜青虫和小菜蛾推荐药剂，不能替代溴氰菊酯和阿维菌素\n【最终答案】甲乙方案符合菜青虫和小菜蛾推荐：2.5%溴氰菊酯1500—2000倍液、1.8%阿维菌素1000—1500倍液；丙方案25%噻虫嗪5000倍液用于蚜虫，资料未列菜青虫和小菜蛾。噻虫嗪不可替代溴氰菊酯和阿维菌素。",
+      "m1_reasoning": "先核对对象：问题针对油菜田防治菜青虫和小菜蛾，资料推荐2.5%溴氰菊酯乳油1500—2000倍液、1.8%阿维菌素1000—1500倍液。再核对方案：甲乙方案均符合推荐范围，丙方案25%噻虫嗪5000倍液用于防治蚜虫，资料未明确其用于菜青虫和小菜蛾。最后纠正：噻虫嗪属杀虫剂，资料未将其列为菜青虫和小菜蛾推荐药剂，不能替代溴氰菊酯和阿维菌素",
+      "m1_final": "甲乙方案符合菜青虫和小菜蛾推荐：2.5%溴氰菊酯1500—2000倍液、1.8%阿维菌素1000—1500倍液；丙方案25%噻虫嗪5000倍液用于蚜虫，资料未列菜青虫和小菜蛾。噻虫嗪不可替代溴氰菊酯和阿维菌素。",
+      "judge": {
+        "M0": {
+          "correct": 3.0,
+          "complete": 5.0,
+          "actionable": 5.0,
+          "overall": 4.333,
+          "reason": "回答把丙农户的25%噻虫嗪5000倍液也判为符合菜青虫和小菜蛾推荐，与参考资料不符，且与前句“均符合”和后句“噻虫嗪主要用于防治蚜虫”自相矛盾。甲、乙方案及数值正确，但未明确将丙方案归类为蚜虫防治方案。回答仅复述药剂倍数，未说明喷施方法等可操作条件，可执行性一般。"
+        },
+        "M_sft": {
+          "correct": 10.0,
+          "complete": 9.5,
+          "actionable": 8.0,
+          "overall": 9.167,
+          "reason": ""
+        },
+        "M1": {
+          "correct": 10.0,
+          "complete": 9.0,
+          "actionable": 7.0,
+          "overall": 8.667,
+          "reason": ""
+        }
+      }
+    }
+  ],
+  "judge_retest": {
+    "M_sft": {
+      "run1_mean": 4.2151,
+      "run2_mean": 4.198,
+      "pearson": 0.938,
+      "mean_abs_diff": 0.5006,
+      "identical_items": 37
+    },
+    "M1": {
+      "run1_mean": 4.166,
+      "run2_mean": 4.0889,
+      "pearson": 0.9159,
+      "mean_abs_diff": 0.5647,
+      "identical_items": 32
+    },
+    "M0_full_vs_first": {
+      "first_para_mean": 2.0124,
+      "full_output_mean": 3.1948,
+      "diff_full_minus_first": 1.1824,
+      "ci95": [
+        0.9755,
+        1.3893
+      ],
+      "full_correct": 3.931,
+      "full_complete": 3.578,
+      "full_actionable": 2.075
+    },
+    "M1_vs_M_sft_run2": {
+      "mean_diff": -0.1091,
+      "ci95": [
+        -0.2844,
+        0.0661
+      ]
+    },
+    "M_sft_vs_M0_full_run2": {
+      "mean_diff": 1.0032,
+      "ci95": [
+        0.7998,
+        1.2066
+      ]
+    },
+    "M1_vs_M0_full_run2": {
+      "mean_diff": 0.8941,
+      "ci95": [
+        0.7078,
+        1.0804
+      ]
+    },
+    "M0_full_rule": {
+      "kp_hit_rate_pct": 31.65,
+      "kp_soft_recall_pct": 35.85,
+      "num_recall_pct": 51.32,
+      "bigram_f1": 0.1337
+    }
+  }
+}

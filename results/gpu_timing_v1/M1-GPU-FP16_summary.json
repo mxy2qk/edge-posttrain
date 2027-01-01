@@ -1,0 +1,15 @@
+{
+  "name": "M1-GPU-FP16",
+  "model_path": "outputs/formal_v1/merged_cot_fp16",
+  "device": "cuda (PyTorch FP16, sdpa)",
+  "num_samples": 255,
+  "max_new_tokens": 768,
+  "avg_output_tokens": 260.9,
+  "avg_input_tokens": 135.9,
+  "avg_gen_time_sec": 9.094,
+  "overall_tok_per_sec": 28.69,
+  "mean_per_q_tok_per_sec": 28.77,
+  "truncated_rate_pct": 1.18,
+  "peak_gpu_mem_gb": 2.928,
+  "note": ""
+}

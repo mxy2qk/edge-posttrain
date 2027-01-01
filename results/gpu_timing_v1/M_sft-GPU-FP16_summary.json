@@ -1,0 +1,15 @@
+{
+  "name": "M_sft-GPU-FP16",
+  "model_path": "outputs/formal_v1/merged_short_fp16",
+  "device": "cuda (PyTorch FP16, sdpa)",
+  "num_samples": 255,
+  "max_new_tokens": 768,
+  "avg_output_tokens": 74.3,
+  "avg_input_tokens": 135.9,
+  "avg_gen_time_sec": 2.45,
+  "overall_tok_per_sec": 30.34,
+  "mean_per_q_tok_per_sec": 30.38,
+  "truncated_rate_pct": 0.39,
+  "peak_gpu_mem_gb": 2.925,
+  "note": ""
+}

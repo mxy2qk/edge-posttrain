@@ -1,0 +1,84 @@
+{
+  "judge_model": "DeepSeek-V4.1-Flash-1214",
+  "num_questions": 255,
+  "answer_field": "extracted_answer",
+  "worker_keys_alive": 2,
+  "api_calls": 765,
+  "api_total_tokens": 1148545,
+  "elapsed_sec": 263.6,
+  "per_model": {
+    "M0_full": {
+      "n_scored": 255,
+      "correct": 3.931,
+      "complete": 3.578,
+      "actionable": 2.075,
+      "overall": 3.195,
+      "overall_stdev": 1.631
+    },
+    "M_sft": {
+      "n_scored": 255,
+      "correct": 5.398,
+      "complete": 4.259,
+      "actionable": 2.937,
+      "overall": 4.198,
+      "overall_stdev": 1.863
+    },
+    "M1": {
+      "n_scored": 255,
+      "correct": 5.269,
+      "complete": 4.153,
+      "actionable": 2.845,
+      "overall": 4.089,
+      "overall_stdev": 1.793
+    }
+  },
+  "paired": {
+    "M0_full_vs_M_sft": {
+      "n_pairs": 255,
+      "mean_diff": -1.003,
+      "ci95": [
+        -1.206,
+        -0.8
+      ],
+      "M0_full_higher": 58,
+      "M_sft_higher": 190,
+      "about_equal": 7
+    },
+    "M0_full_vs_M1": {
+      "n_pairs": 255,
+      "mean_diff": -0.894,
+      "ci95": [
+        -1.08,
+        -0.708
+      ],
+      "M0_full_higher": 63,
+      "M1_higher": 180,
+      "about_equal": 12
+    },
+    "M1_vs_M_sft": {
+      "n_pairs": 255,
+      "mean_diff": -0.109,
+      "ci95": [
+        -0.284,
+        0.066
+      ],
+      "M1_higher": 111,
+      "M_sft_higher": 132,
+      "about_equal": 12
+    }
+  },
+  "rule_agreement": {
+    "M0_full": {
+      "pearson_teacher_overall_vs_rule_soft": 0.089,
+      "n": 255
+    },
+    "M_sft": {
+      "pearson_teacher_overall_vs_rule_soft": 0.219,
+      "n": 255
+    },
+    "M1": {
+      "pearson_teacher_overall_vs_rule_soft": 0.227,
+      "n": 255
+    }
+  }
+}
