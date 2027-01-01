@@ -615,12 +615,4 @@ def build_part2(ctx):
                 f'<w:r><w:rPr><w:sz w:val="15"/></w:rPr><w:t xml:space="preserve">[{num}]  </w:t></w:r>{r_xml(zh, sz=15)}</w:p>'
             )
 
-    # ================= 作者简介 =================
-    bio_h_ppr = ('<w:pPr><w:pStyle w:val="Textof"/><w:spacing w:before="240" w:after="0"/>'
-                 '<w:ind w:firstLineChars="0" w:firstLine="0" w:left="0" w:hanging="0"/></w:pPr>')
-    els.append(f'<w:p>{bio_h_ppr}{r_xml("作者简介", bold=True, east_asia="黑体", sz=18)}</w:p>')
-    bio_p_ppr = ('<w:pPr><w:pStyle w:val="Textof"/><w:ind w:firstLineChars="0" w:firstLine="0" w:left="0" w:hanging="0"/></w:pPr>')
-    els.append(
-        f'<w:p>{bio_p_ppr}{r_xml("王正午", bold=True, east_asia="黑体", sz=18)}'
-        f'{r_xml(", 硕士研究生在读(专业: 计算机技术), 主要研究领域为大语言模型后训练、参数高效微调与农业信息技术.", sz=18)}</w:p>'
-    )
+    # 按作者要求，不添加作者简介段落

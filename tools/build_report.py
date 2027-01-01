@@ -208,21 +208,13 @@ class RealCtx:
         cap_full = caption_resolved if caption_resolved.startswith("图") else f"图{idx}  {caption_resolved}"
         self.els.append(figure_xml(fpath, rid, self._docpr_counter, cap_full, width_dxa=width_dxa, cite_formatter=self.cf))
 
-    def _P_affil(self, prefix):
-        ppr = ('<w:pPr><w:pStyle w:val="Style27"/><w:spacing w:before="40" w:after="20"/>'
+    def _P_affil(self, prefix="1("):
+        ppr = ('<w:pPr><w:pStyle w:val="Style27"/><w:spacing w:before="40" w:after="160"/>'
                '<w:ind w:firstLineChars="0" w:firstLine="0" w:hanging="0" w:left="0"/><w:jc w:val="center"/></w:pPr>')
-        runs = (
-            r_xml("1(", sz=17) +
-            r_xml("【学校全称 学院全称,省份 城市 邮编】", color="C00000", sz=17, highlight="yellow") +
-            r_xml(")", sz=17)
-        )
-        return f"<w:p>{ppr}{runs}</w:p>"
+        return f"<w:p>{ppr}{r_xml('西北农林科技大学 信息工程学院', sz=18)}</w:p>"
 
     def _P_mail(self):
-        ppr = ('<w:pPr><w:pStyle w:val="Style27"/><w:spacing w:before="0" w:after="80"/>'
-               '<w:ind w:firstLineChars="0" w:firstLine="0" w:hanging="0" w:left="0"/><w:jc w:val="center"/></w:pPr>')
-        runs = r_xml("通讯作者: 王正午, E-mail: ", sz=17) + r_xml("【本人邮箱】", color="C00000", sz=17, highlight="yellow")
-        return f"<w:p>{ppr}{runs}</w:p>"
+        return ""
 
     def _AbsCN(self, text):
         ppr = ('<w:pPr><w:pStyle w:val="Style34"/><w:tabs><w:tab w:val="left" w:pos="960"/></w:tabs>'
@@ -236,10 +228,7 @@ class RealCtx:
         return f"<w:p>{ppr}{runs}</w:p>"
 
     def _EnAffil(self):
-        ppr = ('<w:pPr><w:pStyle w:val="DepartCorrespondhttp"/><w:spacing w:before="0" w:after="40"/>'
-               '<w:ind w:firstLineChars="0" w:firstLine="0" w:left="0"/><w:jc w:val="center"/></w:pPr>')
-        runs = r_xml("1(", sz=16) + r_xml("College Name, University Name, City Postcode, China", color="C00000", sz=16, highlight="yellow") + r_xml(")", sz=16)
-        return f"<w:p>{ppr}{runs}</w:p>"
+        return ""
 
 
 def pre_scan(S, cite_reg):

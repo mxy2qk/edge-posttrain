@@ -50,7 +50,6 @@ def build_part1(ctx):
     title_en = ("Chain-of-Thought Distillation and Low-Bit Quantization for Small Agricultural Language Models: "
                 "A Controlled Post-Training Study")
     els.append(f'<w:p><w:pPr><w:pStyle w:val="Title"/><w:jc w:val="center"/><w:ind w:firstLineChars="0" w:firstLine="0"/></w:pPr>{r_xml(title_en, sz=22)}</w:p>')
-    els.append(f'<w:p><w:pPr><w:pStyle w:val="Name"/><w:jc w:val="center"/></w:pPr>{r_xml("WANG Zheng-Wu")}</w:p>')
     els.append(ctx["EnAffil"]())
 
     abs_en_body = (
