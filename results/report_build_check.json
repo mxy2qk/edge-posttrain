@@ -1,9 +1,9 @@
 {
-  "output_path": "C:\\Users\\20527\\Desktop\\作业\\大模型原理与应用\\2026056321+计算机技术+王正午_新版.docx",
-  "file_size_kb": 1847.8,
-  "chinese_characters_all": 30852,
-  "word_like_count_zh_plus_en_words": 33865,
-  "non_space_characters": 53924,
+  "output_path": "C:\\Users\\20527\\Desktop\\作业\\大模型原理与应用\\2026056321+计算机技术+王正午.docx",
+  "file_size_kb": 1847.4,
+  "chinese_characters_all": 30792,
+  "word_like_count_zh_plus_en_words": 33793,
+  "non_space_characters": 53780,
   "table_count_w_tbl": 24,
   "tbl_log_count": 14,
   "figure_blip_count": 7,
@@ -84,6 +84,6 @@
   "unresolved_ref_tokens": [],
   "abstract_ends_with_github": true,
   "template_residue_found": false,
-  "todo_highlight_count": 54,
+  "todo_highlight_count": 52,
   "pass_core_checks": true
 }
